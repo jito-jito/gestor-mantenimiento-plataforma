@@ -47,6 +47,16 @@ Para verificar que todo quedó funcionando (health de los 3 servicios, frontend,
 ./scripts/smoke-test.sh     # resultado también en smoke-test.log
 ```
 
+## Desplegar en AWS (EC2 del Learner Lab)
+
+Una instancia EC2 (Amazon Linux 2023) corre los 5 contenedores. Solo Nginx publica el puerto 80; CloudFront le pone HTTPS delante. En la instancia:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/jito-jito/gestor-mantenimiento-plataforma/main/scripts/deploy-ec2.sh | bash
+```
+
+El mismo comando despliega los commits nuevos. El Learner Lab apaga la instancia al terminar la sesión; al iniciarla de nuevo, los contenedores vuelven solos.
+
 ## Desarrollar una pieza
 
 ```bash

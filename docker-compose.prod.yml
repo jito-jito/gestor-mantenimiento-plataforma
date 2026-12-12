@@ -1,0 +1,25 @@
+# Production override for a single EC2 instance (AWS Learner Lab), behind CloudFront:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# Only the frontend's Nginx is published (port 80). PostgreSQL and the services stay on the
+# internal Docker network; Nginx forwards /api/v1/* to them. Containers restart on boot.
+services:
+  postgres:
+    ports: !reset []
+    restart: unless-stopped
+
+  asset-service:
+    ports: !reset []
+    restart: unless-stopped
+
+  maintenance-service:
+    ports: !reset []
+    restart: unless-stopped
+
+  notification-service:
+    ports: !reset []
+    restart: unless-stopped
+
+  frontend:
+    ports: !override
+      - "80:80"
+    restart: unless-stopped
