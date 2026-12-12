@@ -60,6 +60,20 @@ if ! grep -q '^DOCUMENTS_BUCKET=.' .env; then
   b=$(grep '^BACKUP_BUCKET=' .env | cut -d= -f2- || true)
   [ -n "$b" ] && printf 'DOCUMENTS_BUCKET=%s\n' "$b" >> .env
 fi
+# DIRECTORY_*: RF-06 connected to Entra ID (Microsoft Graph). Read from SSM Parameter Store when
+# both parameters exist (see README); without them user creation works as before. Never in git.
+set_env() { grep -v "^$1=" .env > .env.tmp || true; printf '%s=%s\n' "$1" "$2" >> .env.tmp && mv .env.tmp .env; }
+ssm() { aws ssm get-parameter --region "${AWS_REGION:-us-east-1}" --name "/gestor-mantenimiento/$1" \
+  --with-decryption --query Parameter.Value --output text 2>/dev/null || true; }
+if command -v aws >/dev/null; then
+  dir_id=$(ssm directory-client-id); dir_secret=$(ssm directory-client-secret)
+  if [ -n "$dir_id" ] && [ -n "$dir_secret" ]; then
+    set_env DIRECTORY_PROVIDER graph
+    set_env DIRECTORY_CLIENT_ID "$dir_id"
+    set_env DIRECTORY_CLIENT_SECRET "$dir_secret"
+  fi
+  unset dir_secret
+fi
 umask 022
 grep -q '^ORIGIN_VERIFY_SECRET=.' .env || { echo "Falta ORIGIN_VERIFY_SECRET en .env (ver README)"; exit 1; }
 sudo docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build

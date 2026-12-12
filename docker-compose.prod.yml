@@ -31,6 +31,12 @@ services:
       <<: *entra
       ASSET_SERVICE_URL: http://asset-service:3001
       NOTIFICATION_SERVICE_URL: http://notification-service:3003
+      # RF-06 with Entra ID: on when deploy-ec2.sh finds the directory credentials in SSM.
+      DIRECTORY_PROVIDER: ${DIRECTORY_PROVIDER:-}
+      DIRECTORY_CLIENT_ID: ${DIRECTORY_CLIENT_ID:-}
+      DIRECTORY_CLIENT_SECRET: ${DIRECTORY_CLIENT_SECRET:-}
+      ENTRA_APP_ID: 5874f4fd-63de-4cc6-9c3f-22e645852815
+      INVITE_REDIRECT_URL: ${PUBLIC_URL:-https://gdc5xiphm8.execute-api.us-east-1.amazonaws.com}
     restart: unless-stopped
 
   notification-service:

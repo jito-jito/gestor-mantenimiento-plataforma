@@ -130,7 +130,18 @@ Usuarios con acceso (la aplicación exige un rol asignado):
 | `tecnico.demo@gestormantg17.onmicrosoft.com` | TECHNICIAN |
 | `auditor.demo@gestormantg17.onmicrosoft.com` | AUDITOR |
 
-Para dar acceso a otra persona: Entra ID › Aplicaciones empresariales › Gestor Mantenimiento SPA › Usuarios y grupos › Agregar asignación, con su rol. Para volver al ingreso de demostración en AWS: `AUTH_MODE=demo` en `.env` y desplegar de nuevo.
+Para dar acceso a otra persona, el administrador la crea en la pantalla **Usuarios** de la plataforma con su correo y su rol: Maintenance la invita a Entra ID (le llega un correo de invitación) y le asigna el rol en la aplicación. Al aceptar la invitación entra con su propio correo. Cambiar el rol en la plataforma también lo cambia en Entra ID; la baja es solo de la plataforma. Sin la integración configurada, el acceso se da a mano: Entra ID › Aplicaciones empresariales › Gestor Mantenimiento SPA › Usuarios y grupos › Agregar asignación. Para volver al ingreso de demostración en AWS: `AUTH_MODE=demo` en `.env` y desplegar de nuevo.
+
+### Conectar la creación de usuarios con Entra ID (una vez)
+
+1. En Entra ID, registrar la aplicación **Gestor Mantenimiento Directorio** (solo cuentas de este directorio, sin URI de redirección).
+2. En *Permisos de API* › Microsoft Graph › *Permisos de aplicación*, agregar `User.Invite.All`, `User.Read.All`, `Application.Read.All` y `AppRoleAssignment.ReadWrite.All`, y pulsar **Conceder consentimiento de administrador**.
+3. En *Certificados y secretos*, crear un secreto de cliente y guardarlo en SSM desde CloudShell (no se copia a ningún archivo ni chat):
+   ```bash
+   aws ssm put-parameter --name /gestor-mantenimiento/directory-client-id --type String --value <id de aplicación (cliente)>
+   aws ssm put-parameter --name /gestor-mantenimiento/directory-client-secret --type SecureString --value '<secreto>'
+   ```
+4. Desplegar de nuevo: `deploy-ec2.sh` lee ambos parámetros y activa `DIRECTORY_PROVIDER=graph` en Maintenance. Sin ellos, la creación de usuarios funciona como antes (solo en la plataforma).
 
 ## Convenciones
 
