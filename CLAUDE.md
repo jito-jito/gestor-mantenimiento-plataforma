@@ -18,7 +18,7 @@ Los repos están en GitHub con el prefijo `gestor-mantenimiento-`; en el resto d
 
 Viven en la carpeta compartida de Google Drive «Taller aplicado de software»:
 
-- `Arquitectura_Mantenimiento_Industrial_v2_4.docx`: arquitectura, requisitos RF-01 a RF-10, matriz de permisos, endpoints y máquina de estados. Si este archivo y el documento de arquitectura se contradicen, manda la arquitectura; actualiza este archivo.
+- `docs/Arquitectura_Mantenimiento_Industrial_v2_5.docx` (también en Drive): arquitectura, requisitos RF-01 a RF-10, matriz de permisos, endpoints y máquina de estados. Si este archivo y el documento de arquitectura se contradicen, manda la arquitectura; actualiza este archivo.
 - `ERD_Mantenimiento_Industria.png`: modelo de datos por esquema.
 - `Observaciones Sumativa 1`: observaciones del docente.
 - Mockup de interfaz (canvas compartido por el equipo, no público), con pantallas, mapa de navegación y menú lateral por rol.
@@ -35,7 +35,7 @@ Viven en la carpeta compartida de Google Drive «Taller aplicado de software»:
 
 ## Contrato con el backend
 
-- API REST pública vía APIM, con prefijo `/v1`: `/assets`, `/sites`, `/assets/{id}/documents`, `/spare-parts`, `/tickets`, `/tickets/{id}/assign`, `/tickets/{id}/approve`, `/work-logs`, `/preventive-plans`, `/preventive-executions`, `/reports`, `/reports/{id}/results`, `/users`, `/notifications`, `/notifications/{id}/resend`, `/audit/assets` y `/audit/tickets`. Los endpoints `/internal/*` nunca se llaman desde el frontend.
+- API REST pública vía API Gateway (AWS) y Nginx, con prefijo `/v1`: `/assets`, `/sites`, `/assets/{id}/documents`, `/spare-parts`, `/tickets`, `/tickets/{id}/assign`, `/tickets/{id}/approve`, `/work-logs`, `/preventive-plans`, `/preventive-executions`, `/reports`, `/reports/{id}/results`, `/users`, `/notifications`, `/notifications/{id}/resend`, `/audit/assets` y `/audit/tickets`. Los endpoints `/internal/*` nunca se llaman desde el frontend.
 - Errores en `application/problem+json` (RFC 9457). Un interceptor los normaliza a un `Problem` tipado:
   - 400 y 422: errores de validación o de regla, mostrados en el formulario.
   - 401: renovar sesión.
@@ -69,5 +69,5 @@ docs/                  # documentos v1.x del curso (propuesta, planes, arquitect
 
 - Tenant de Entra del cliente y App Roles: hasta tenerlos, se trabaja con el ingreso de demostración y `AUTH_MODE=demo`.
 - Si el técnico puede reportar incidencias de emergencia (regla de alcance pendiente de negocio).
-- URL base de APIM por entorno y scope de la API.
+- Scope de la API en Entra (la URL pública es la del API Gateway).
 - Tipos y tamaño máximo de los documentos técnicos (RF-09), para validar en el formulario de subida.

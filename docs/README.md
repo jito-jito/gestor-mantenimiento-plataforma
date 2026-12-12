@@ -6,7 +6,7 @@ Aquí van las versiones vigentes de los documentos del curso, para que el docent
 | --- | --- |
 | Fundamentación y objetivos | pendiente de subir |
 | Metodología, tecnologías y arquitectura | pendiente de subir |
-| Arquitectura técnica (v2.4, diagramas C4) | pendiente de subir |
+| Arquitectura técnica (diagramas C4) | [v2.5](Arquitectura_Mantenimiento_Industrial_v2_5.docx) (12/12/2026): responde la observación sobre avisos (solicitud guardada en `maintenance.notification_requests`, detección por timeout/5xx/circuit breaker y reintento con backoff desde Maintenance, sección 6.4); sin job de preventivos (estado calculado al consultar); infraestructura en AWS (EC2 + Docker Compose, API Gateway, S3, SSM); Entra en tenant propio; ADR-015 y 6 diagramas nuevos |
 | Plan de trabajo | pendiente de subir |
 | Plan de pruebas | [v1.1](Plan_de_Pruebas_V1_1.docx) (12/12/2026): CP-07 con precondición y caso de control; CP-40 y CP-41 con datos concretos (promedios de 20 y 90 min); sección 8.5 y CP-59 con el procedimiento de recuperación (RPO ≤ 24 h, RTO ≤ 4 h); entorno de pruebas en AWS |
 | Plan de gestión de calidad | pendiente de subir |
