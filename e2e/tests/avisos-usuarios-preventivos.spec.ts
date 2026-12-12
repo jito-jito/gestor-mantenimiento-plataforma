@@ -94,9 +94,11 @@ test.describe('RF-07 Mantenimiento preventivo', () => {
     await page.getByRole('button', { name: 'Nuevo plan' }).click();
     const form = page.getByRole('form', { name: 'Plan preventivo' });
     await form.getByLabel('Nombre').fill(`Revisión mensual ${RUN}`);
+    await form.getByLabel('Buscar activo').fill(asset.assetCode);
     await form.locator('select option', { hasText: asset.assetCode }).waitFor({ state: 'attached' });
-    await form.getByLabel('Activo').selectOption({ label: `${asset.assetCode} · Caldera mensual` });
-    await form.getByLabel('Técnico responsable').selectOption({ label: 'Luis Pérez' });
+    await form.locator('select[formcontrolname=assetId]').selectOption({ label: `${asset.assetCode} · Caldera mensual` });
+    await form.locator('select[formcontrolname=assignedTechnicianId] option', { hasText: 'Luis Pérez' }).waitFor({ state: 'attached' });
+    await form.locator('select[formcontrolname=assignedTechnicianId]').selectOption({ label: 'Luis Pérez' });
     await form.getByLabel('Cada (días)').fill('30');
     await form.getByRole('button', { name: 'Guardar plan' }).click();
     await page.getByRole('tab', { name: 'Calendario' }).click();

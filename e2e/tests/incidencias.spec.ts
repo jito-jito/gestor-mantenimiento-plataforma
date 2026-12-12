@@ -11,7 +11,9 @@ test.describe('RF-02 Incidencias', () => {
     const asset = await newAsset('CP25', 'Prensa hidráulica');
     await signIn(page, USERS.tech);
     await page.goto('/incidencias/nueva');
-    await page.getByLabel('Activo').selectOption({ label: `${asset.assetCode} · Prensa hidráulica` });
+    await page.getByLabel('Buscar activo').fill(asset.assetCode);
+    await page.locator('select option', { hasText: asset.assetCode }).waitFor({ state: 'attached' });
+    await page.locator('select[formcontrolname=assetId]').selectOption({ label: `${asset.assetCode} · Prensa hidráulica` });
     await page.getByLabel('Prioridad').selectOption('NORMAL');
     await page.getByLabel('Título').fill(`Ruido anormal ${RUN}`);
     await page.getByLabel('Descripción').fill('Golpeteo al iniciar el ciclo.');
@@ -129,7 +131,9 @@ test.describe('RF-02 Incidencias', () => {
     const page = await context.newPage();
     await signIn(page, USERS.tech);
     await page.goto('/incidencias/nueva');
-    await page.getByLabel('Activo').selectOption({ label: `${asset.assetCode} · Compresor móvil` });
+    await page.getByLabel('Buscar activo').fill(asset.assetCode);
+    await page.locator('select option', { hasText: asset.assetCode }).waitFor({ state: 'attached' });
+    await page.locator('select[formcontrolname=assetId]').selectOption({ label: `${asset.assetCode} · Compresor móvil` });
     await page.getByLabel('Título').fill(`Desde el celular ${RUN}`);
     await page.getByLabel('Descripción').fill('Vibración en el motor.');
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
