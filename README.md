@@ -41,6 +41,12 @@ docker compose up --build
 
 Abre http://localhost:8080 y elige un rol en la pantalla de ingreso.
 
+Para verificar que todo quedó funcionando (health de los 3 servicios, frontend, crear y listar un activo a través de Nginx y permisos por rol):
+
+```bash
+./scripts/smoke-test.sh     # resultado también en smoke-test.log
+```
+
 ## Desarrollar una pieza
 
 ```bash
