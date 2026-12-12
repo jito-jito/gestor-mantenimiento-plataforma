@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Installs Docker on an Amazon Linux 2023 EC2 instance, clones (or updates) the five repos
 # side by side and starts the production stack. Safe to run again to deploy new commits.
-# Usage on the instance:  curl -fsSL https://raw.githubusercontent.com/jito-jito/gestor-mantenimiento-plataforma/main/scripts/deploy-ec2.sh | bash
+# Usage on the instance (the secret is only needed the first time; it is kept in .env):
+#   curl -fsSL https://raw.githubusercontent.com/jito-jito/gestor-mantenimiento-plataforma/main/scripts/deploy-ec2.sh | ORIGIN_VERIFY_SECRET=... bash
 set -euo pipefail
+: "${USER:=$(id -un)}"   # unset under cloud-init (EC2 user data)
 OWNER=jito-jito
 REPOS="frontend asset-service maintenance-service notification-service plataforma"
 BASE=/opt/gestor-mantenimiento
@@ -39,5 +41,10 @@ for r in $REPOS; do
 done
 
 cd "$BASE/gestor-mantenimiento-plataforma"
+# Shared secret that API Gateway adds as the X-Origin-Verify header; Nginx rejects requests without it.
+if [ -n "${ORIGIN_VERIFY_SECRET:-}" ]; then
+  umask 077 && printf 'ORIGIN_VERIFY_SECRET=%s\n' "$ORIGIN_VERIFY_SECRET" > .env
+fi
+[ -f .env ] || { echo "Falta .env con ORIGIN_VERIFY_SECRET (ver README)"; exit 1; }
 sudo docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
 sudo docker compose -f docker-compose.yml -f docker-compose.prod.yml ps

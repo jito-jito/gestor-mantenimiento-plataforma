@@ -1,4 +1,4 @@
-# Production override for a single EC2 instance (AWS Learner Lab), behind CloudFront:
+# Production override for a single EC2 instance (AWS Learner Lab), behind API Gateway (HTTPS):
 #   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
 # Only the frontend's Nginx is published (port 80). PostgreSQL and the services stay on the
 # internal Docker network; Nginx forwards /api/v1/* to them. Containers restart on boot.
@@ -22,4 +22,7 @@ services:
   frontend:
     ports: !override
       - "80:80"
+    environment:
+      # Requests must carry X-Origin-Verify with this value (added by API Gateway).
+      ORIGIN_VERIFY_SECRET: ${ORIGIN_VERIFY_SECRET:?define ORIGIN_VERIFY_SECRET in .env}
     restart: unless-stopped
