@@ -47,6 +47,20 @@ Para verificar que todo quedó funcionando (health de los 3 servicios, frontend,
 ./scripts/smoke-test.sh     # resultado también en smoke-test.log
 ```
 
+### Pruebas E2E (Playwright)
+
+`e2e/` automatiza los casos del Plan de Pruebas v1.1 que se ejecutan desde la interfaz o la API (46 casos; cada prueba lleva el id del caso, «CP-18 …»). Corre contra el entorno de Docker en modo demo:
+
+```bash
+docker compose up --build -d
+cd e2e
+npm ci && npx playwright install chromium   # solo la primera vez
+npx playwright test                          # reporte HTML: npx playwright show-report
+npm run report -- ../docs/evidencias/<fecha>-e2e.md   # tabla caso / resultado / fecha
+```
+
+Los defectos encontrados y su corrección están en `docs/defectos.md` (y `docs/defectos-jira.csv` para importarlos en Jira).
+
 ## Desplegar en AWS (EC2 del Learner Lab)
 
 Una instancia EC2 (Amazon Linux 2023) corre los 5 contenedores; solo Nginx publica el puerto 80. Delante va una HTTP API de API Gateway, que da la URL con HTTPS (el Learner Lab no permite CloudFront) y agrega el header `X-Origin-Verify` con un secreto; Nginx rechaza con 403 lo que llegue sin ese header, así nadie entra por HTTP directo a la instancia.

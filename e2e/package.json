@@ -1,0 +1,13 @@
+{
+  "name": "gestor-mantenimiento-e2e",
+  "private": true,
+  "type": "module",
+  "description": "Pruebas end-to-end (Playwright) de los casos del Plan de Pruebas v1.1",
+  "scripts": {
+    "test": "playwright test",
+    "report": "node report.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}
