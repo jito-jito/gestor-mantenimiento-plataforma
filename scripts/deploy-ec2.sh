@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Installs Docker on an Amazon Linux 2023 EC2 instance, clones (or updates) the five repos
 # side by side and starts the production stack. Safe to run again to deploy new commits.
-# Usage on the instance (the secret is only needed the first time; it is kept in .env):
-#   curl -fsSL https://raw.githubusercontent.com/jito-jito/gestor-mantenimiento-plataforma/main/scripts/deploy-ec2.sh | ORIGIN_VERIFY_SECRET=... bash
+# Usage on the instance (the variables are only needed the first time; they are kept in .env):
+#   curl -fsSL https://raw.githubusercontent.com/jito-jito/gestor-mantenimiento-plataforma/main/scripts/deploy-ec2.sh \
+#     | ORIGIN_VERIFY_SECRET=... BACKUP_BUCKET=... bash
+# With BACKUP_BUCKET set it also installs a daily backup to S3 (scripts/backup-db.sh).
 set -euo pipefail
 : "${USER:=$(id -un)}"   # unset under cloud-init (EC2 user data)
 OWNER=jito-jito
@@ -41,10 +43,47 @@ for r in $REPOS; do
 done
 
 cd "$BASE/gestor-mantenimiento-plataforma"
-# Shared secret that API Gateway adds as the X-Origin-Verify header; Nginx rejects requests without it.
-if [ -n "${ORIGIN_VERIFY_SECRET:-}" ]; then
-  umask 077 && printf 'ORIGIN_VERIFY_SECRET=%s\n' "$ORIGIN_VERIFY_SECRET" > .env
-fi
-[ -f .env ] || { echo "Falta .env con ORIGIN_VERIFY_SECRET (ver README)"; exit 1; }
+# .env keeps the deployment settings; a variable passed to this script replaces its old value.
+#   ORIGIN_VERIFY_SECRET: shared secret that API Gateway adds as X-Origin-Verify; Nginx rejects requests without it.
+#   BACKUP_BUCKET: S3 bucket for the daily database backup.
+umask 077 && touch .env
+for var in ORIGIN_VERIFY_SECRET BACKUP_BUCKET; do
+  if [ -n "${!var:-}" ]; then
+    grep -v "^$var=" .env > .env.tmp || true
+    printf '%s=%s\n' "$var" "${!var}" >> .env.tmp && mv .env.tmp .env
+  fi
+done
+umask 022
+grep -q '^ORIGIN_VERIFY_SECRET=.' .env || { echo "Falta ORIGIN_VERIFY_SECRET en .env (ver README)"; exit 1; }
 sudo docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
 sudo docker compose -f docker-compose.yml -f docker-compose.prod.yml ps
+
+# Daily backup at 06:00 UTC (03:00 in Chile). Persistent=true runs a missed backup at the next
+# boot, since the Learner Lab stops the instance when the session ends.
+if grep -q '^BACKUP_BUCKET=.' .env; then
+  sudo tee /etc/systemd/system/gm-backup.service >/dev/null <<UNIT
+[Unit]
+Description=Respaldo de PostgreSQL a S3 (gestor de mantenimiento)
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=$PWD/scripts/backup-db.sh
+UNIT
+  sudo tee /etc/systemd/system/gm-backup.timer >/dev/null <<UNIT
+[Unit]
+Description=Respaldo diario de PostgreSQL a S3
+
+[Timer]
+OnCalendar=*-*-* 06:00:00 UTC
+Persistent=true
+RandomizedDelaySec=10min
+
+[Install]
+WantedBy=timers.target
+UNIT
+  sudo systemctl daemon-reload
+  sudo systemctl enable --now gm-backup.timer
+  systemctl list-timers gm-backup.timer --no-pager
+fi

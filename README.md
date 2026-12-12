@@ -54,10 +54,20 @@ Una instancia EC2 (Amazon Linux 2023) corre los 5 contenedores; solo Nginx publi
 En la instancia (el secreto solo la primera vez; queda guardado en `.env`, que no se versiona):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/jito-jito/gestor-mantenimiento-plataforma/main/scripts/deploy-ec2.sh | ORIGIN_VERIFY_SECRET=<secreto> bash
+curl -fsSL https://raw.githubusercontent.com/jito-jito/gestor-mantenimiento-plataforma/main/scripts/deploy-ec2.sh | ORIGIN_VERIFY_SECRET=<secreto> BACKUP_BUCKET=<bucket> bash
 ```
 
-El mismo comando, sin el secreto, despliega los commits nuevos. El Learner Lab apaga la instancia al terminar la sesión; al iniciarla de nuevo, los contenedores vuelven solos y la IP elástica se mantiene.
+El mismo comando, sin las variables (quedan en `.env`), despliega los commits nuevos. El Learner Lab apaga la instancia al terminar la sesión; al iniciarla de nuevo, los contenedores vuelven solos y la IP elástica se mantiene.
+
+### Respaldo y recuperación (RNF-05, CP-59)
+
+Con `BACKUP_BUCKET`, el despliegue instala un timer de systemd que corre `scripts/backup-db.sh` todos los días a las 03:00 de Chile: `pg_dump` de la base completa a `s3://<bucket>/postgres/`. Si la instancia estaba apagada a esa hora, el respaldo corre al encenderla. El bucket es privado y borra los respaldos de más de 14 días.
+
+```bash
+sudo scripts/backup-db.sh                  # respaldo inmediato
+sudo scripts/restore-db.sh latest          # prueba de recuperación: restaura en otra base y compara filas y md5 de cada tabla
+sudo scripts/restore-db.sh latest --live   # reemplaza la base en uso (detiene los servicios mientras restaura)
+```
 
 ## Desarrollar una pieza
 

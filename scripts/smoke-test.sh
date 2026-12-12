@@ -4,6 +4,7 @@
 #   - health of each service (including its database connection)
 #   - RF-01 end to end through the frontend's Nginx: create and list an asset
 #   - RBAC: a technician cannot create assets (403)
+#   - /internal is not reachable through Nginx (404, CP-09)
 # Usage: ./scripts/smoke-test.sh   (output also saved to smoke-test.log)
 set -u
 cd "$(dirname "$0")/.."
@@ -56,6 +57,9 @@ check() { # name, expected status, actual status
     -H 'Content-Type: application/json' -H 'X-Demo-Role: TECHNICIAN' -H 'X-Demo-User: smoke-tech' \
     -d '{"assetCode":"SMK-NO","name":"No","model":"No"}')"
   check "sin identidad responde 401" 401 "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/api/v1/assets)"
+
+  check "/internal no se publica (CP-09)" 404 "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/internal/v1/assets/1)"
+  check "/api/internal no se publica (CP-09)" 404 "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/api/internal/v1/assets/1)"
 
   echo "== Contenedores"
   docker compose ps
