@@ -8,9 +8,9 @@ Aquí van las versiones vigentes de los documentos del curso, para que el docent
 | Metodología, tecnologías y arquitectura | pendiente de subir |
 | Arquitectura técnica (v2.4, diagramas C4) | pendiente de subir |
 | Plan de trabajo | pendiente de subir |
-| Plan de pruebas | pendiente de subir (v1.1 con CP-07, CP-40, CP-41 y prueba de RPO/RTO corregidos) |
+| Plan de pruebas | [v1.1](Plan_de_Pruebas_V1_1.docx) (12/12/2026): CP-07 con precondición y caso de control; CP-40 y CP-41 con datos concretos (promedios de 20 y 90 min); sección 8.5 y CP-59 con el procedimiento de recuperación (RPO ≤ 24 h, RTO ≤ 4 h); entorno de pruebas en AWS |
 | Plan de gestión de calidad | pendiente de subir |
-| Plan de gestión de riesgos | pendiente de subir (v1.1 con R13 completo) |
+| Plan de gestión de riesgos | [v1.1](Plan_Gestion_Riesgos_V1_1.docx) (12/12/2026): R13 (ausencia de un integrante) con probabilidad, impacto, prioridad, prevención, quién asume, accesos y aviso al docente; infraestructura en AWS |
 | Plan de comunicaciones | pendiente de subir |
 | Modelo de datos (ERD) | pendiente de subir |
 
