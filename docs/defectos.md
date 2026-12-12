@@ -24,7 +24,7 @@ Cada corrección se hizo en un commit propio, con el id del defecto en el mensaj
 
 | Ejecución | Fecha | Resultado | Qué pasó |
 | --- | --- | --- | --- |
-| 1 | 12/12/2026 16:02 | 40 pasan, 7 fallan, 3 no automatizados | 5 fallas eran defectos (DEF-04 a DEF-08). Las otras 2 eran errores de la propia prueba (CP-32 enviaba una descripción de 1 carácter; CP-38 usaba un técnico donde la regla exige un administrador) y se corrigieron en la prueba |
+| 1 | 12/12/2026 16:02 | 36 pasan, 7 fallan, 3 no automatizados | 5 fallas eran defectos (DEF-04 a DEF-08). Las otras 2 eran errores de la propia prueba (CP-32 enviaba una descripción de 1 carácter; CP-38 usaba un técnico donde la regla exige un administrador) y se corrigieron en la prueba |
 | 2 (regresión) | 12/12/2026 16:09 | 43 pasan, 0 fallan, 3 no automatizados | Tras corregir DEF-02 a DEF-08. Detalle por caso en `evidencias/2026-12-12-e2e-regresion.md` |
 
 ## Observaciones al Plan de Pruebas (para la v1.2)
