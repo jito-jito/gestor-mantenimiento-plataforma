@@ -1,0 +1,70 @@
+# Full local environment: PostgreSQL, the three microservices and the frontend, each in its own container.
+#   docker compose up --build    (con los 5 repos clonados como carpetas hermanas)
+# Frontend: http://localhost:8080 · Asset: :3001 · Maintenance: :3002 · Notification: :3003
+name: gestor-mantenimiento
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: gestor_mantenimiento
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d gestor_mantenimiento"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  asset-service:
+    build: ../gestor-mantenimiento-asset-service
+    environment:
+      PORT: 3001
+      DATABASE_URL: postgres://asset_service:asset_service@postgres:5432/gestor_mantenimiento
+      AUTH_MODE: demo
+    ports:
+      - "3001:3001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  maintenance-service:
+    build: ../gestor-mantenimiento-maintenance-service
+    environment:
+      PORT: 3002
+      DATABASE_URL: postgres://maintenance_service:maintenance_service@postgres:5432/gestor_mantenimiento
+      AUTH_MODE: demo
+    ports:
+      - "3002:3002"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  notification-service:
+    build: ../gestor-mantenimiento-notification-service
+    environment:
+      PORT: 3003
+      DATABASE_URL: postgres://notification_service:notification_service@postgres:5432/gestor_mantenimiento
+      AUTH_MODE: demo
+    ports:
+      - "3003:3003"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build: ../gestor-mantenimiento-frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - asset-service
+      - maintenance-service
+      - notification-service
+
+volumes:
+  pgdata:

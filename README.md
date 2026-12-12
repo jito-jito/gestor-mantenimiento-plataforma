@@ -1,0 +1,76 @@
+# Gestor de Mantenimiento de Maquinaria Industrial — Plataforma
+
+Plataforma web cloud-native para gestionar el mantenimiento de maquinaria de una planta industrial.
+Proyecto del Taller Aplicado de Software (TSY2201), Duoc UC · Grupo 17.
+
+Este repo reúne el entorno local completo, la base de datos local y los documentos del proyecto. El código vive en un repositorio por pieza:
+
+| Repositorio | Contenido | Puerto local |
+| --- | --- | --- |
+| [gestor-mantenimiento-frontend](https://github.com/jito-jito/gestor-mantenimiento-frontend) | SPA Angular 22, contenedor propio con Nginx | 4200 (`npm start`) · 8080 (Docker) |
+| [gestor-mantenimiento-asset-service](https://github.com/jito-jito/gestor-mantenimiento-asset-service) | Activos, sitios, documentación técnica y repuestos (RF-01, RF-08, RF-09, RF-10) | 3001 |
+| [gestor-mantenimiento-maintenance-service](https://github.com/jito-jito/gestor-mantenimiento-maintenance-service) | Incidencias, bitácoras, reportes, usuarios y preventivos (RF-02, RF-03, RF-04, RF-06, RF-07) | 3002 |
+| [gestor-mantenimiento-notification-service](https://github.com/jito-jito/gestor-mantenimiento-notification-service) | Avisos por correo y registro de entregas (RF-05) | 3003 |
+| [gestor-mantenimiento-plataforma](https://github.com/jito-jito/gestor-mantenimiento-plataforma) (este) | docker-compose, PostgreSQL local, documentos y decisiones de arquitectura | 5432 |
+
+Los repos están en GitHub con el prefijo `gestor-mantenimiento-`; en el resto de este documento se nombran sin el prefijo.
+
+Cada microservicio es un proyecto independiente (NestJS 12 + Drizzle ORM), con su propio esquema en PostgreSQL (`assets`, `maintenance`, `notifications`), sus migraciones, su Dockerfile y su CI. Ningún servicio lee el esquema de otro: se comunican por REST.
+
+## Requisitos
+
+- Node.js 24 o superior, con **npm 11** (`npm -v`). Con npm 10 la instalación falla por un error de npm con las dependencias de Vite 8.
+- Docker Desktop.
+- Los 5 repos clonados como carpetas hermanas:
+
+```
+gestor_mantenimiento/
+  gestor-mantenimiento-frontend/
+  gestor-mantenimiento-asset-service/
+  gestor-mantenimiento-maintenance-service/
+  gestor-mantenimiento-notification-service/
+  gestor-mantenimiento-plataforma/
+```
+
+## Levantar todo con Docker
+
+```bash
+cd gestor-mantenimiento-plataforma
+docker compose up --build
+```
+
+Abre http://localhost:8080 y elige un rol en la pantalla de ingreso.
+
+## Desarrollar una pieza
+
+```bash
+# 1. Solo la base de datos
+cd gestor-mantenimiento-plataforma && docker compose up -d postgres
+
+# 2. Un servicio (aplica sus migraciones al iniciar)
+cd ../gestor-mantenimiento-asset-service && cp .env.example .env && npm install && npm run start:dev
+
+# 3. Frontend (el proxy envía /api/v1/* a los servicios locales)
+cd ../gestor-mantenimiento-frontend && npm install && npm start     # http://localhost:4200
+```
+
+## Estado del avance
+
+| Funcionalidad | Estado |
+| --- | --- |
+| RF-01 Activos: listar, buscar, crear, editar (bloqueo optimista) y dar de baja lógica, con historial en la misma transacción | API y pantalla operativas |
+| Ingreso por rol (ADMIN, TECHNICIAN, AUDITOR) y menú lateral según rol | Operativo en modo demostración |
+| Maintenance y Notification Service | Esqueleto desplegable: health checks, conexión a base y esquema inicial |
+| RF-02 a RF-10 (salvo RF-01) | Pendientes, según el plan de trabajo |
+
+## Seguridad: modo demostración
+
+Mientras no exista el tenant de Microsoft Entra ID, los servicios corren con `AUTH_MODE=demo`: confían en los headers `X-Demo-Role` y `X-Demo-User` que envía el ingreso de demostración del frontend. **Ese modo no es seguro y no debe usarse con datos reales.** Con `AUTH_MODE=entra`, los servicios rechazan toda petición hasta que se implemente la validación del JWT de Entra ID.
+
+## Convenciones
+
+- Código, nombres de archivos y commits en inglés. Textos de la interfaz en español de Chile.
+- Errores de API en `application/problem+json` (RFC 9457), con `X-Request-Id` en cada respuesta.
+- Bajas lógicas en todos los recursos: ningún endpoint borra datos.
+- Versiones por semana con tags anotados (`v0.5` = semana 5, …) en cada repo.
+- Detalle de dominio, contrato y decisiones abiertas: `CLAUDE.md`. Documentos del curso: `docs/`.
