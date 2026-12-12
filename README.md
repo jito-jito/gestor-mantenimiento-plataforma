@@ -91,9 +91,22 @@ cd ../gestor-mantenimiento-frontend && npm install && npm start     # http://loc
 | Maintenance y Notification Service | Esqueleto desplegable: health checks, conexión a base y esquema inicial |
 | RF-02 a RF-10 (salvo RF-01) | Pendientes, según el plan de trabajo |
 
-## Seguridad: modo demostración
+## Inicio de sesión
 
-Mientras no exista el tenant de Microsoft Entra ID, los servicios corren con `AUTH_MODE=demo`: confían en los headers `X-Demo-Role` y `X-Demo-User` que envía el ingreso de demostración del frontend. **Ese modo no es seguro y no debe usarse con datos reales.** Con `AUTH_MODE=entra`, los servicios rechazan toda petición hasta que se implemente la validación del JWT de Entra ID.
+| Entorno | Modo | Cómo se entra |
+| --- | --- | --- |
+| AWS (`docker-compose.prod.yml`) | `AUTH_MODE=entra` | Microsoft Entra ID, tenant «Gestor Mantenimiento G17». El frontend usa MSAL y envía el access token; cada servicio valida firma, emisor, audiencia y vencimiento, y toma el rol del claim `roles` |
+| Local (`docker compose up`, `npm start`) | `AUTH_MODE=demo` | Ingreso «Ver como» por rol. Los servicios confían en `X-Demo-Role` y `X-Demo-User`. **No es seguro**: solo para desarrollo, nunca con datos reales |
+
+Usuarios con acceso (la aplicación exige un rol asignado):
+
+| Usuario | Rol |
+| --- | --- |
+| Cuenta institucional de Sergio (invitado en el tenant) | ADMIN |
+| `tecnico.demo@gestormantg17.onmicrosoft.com` | TECHNICIAN |
+| `auditor.demo@gestormantg17.onmicrosoft.com` | AUDITOR |
+
+Para dar acceso a otra persona: Entra ID › Aplicaciones empresariales › Gestor Mantenimiento SPA › Usuarios y grupos › Agregar asignación, con su rol. Para volver al ingreso de demostración en AWS: `AUTH_MODE=demo` en `.env` y desplegar de nuevo.
 
 ## Convenciones
 

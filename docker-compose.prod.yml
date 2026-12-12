@@ -2,6 +2,13 @@
 #   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
 # Only the frontend's Nginx is published (port 80). PostgreSQL and the services stay on the
 # internal Docker network; Nginx forwards /api/v1/* to them. Containers restart on boot.
+# Sign-in: Microsoft Entra ID (AUTH_MODE=entra) in the SPA and the three services. To fall back
+# to the demo login, set AUTH_MODE=demo in .env and redeploy.
+x-entra: &entra
+  AUTH_MODE: ${AUTH_MODE:-entra}
+  ENTRA_TENANT_ID: 752c90c6-213c-4c0e-9f42-527bc610cef5
+  ENTRA_API_AUDIENCE: api://5874f4fd-63de-4cc6-9c3f-22e645852815
+
 services:
   postgres:
     ports: !reset []
@@ -9,14 +16,17 @@ services:
 
   asset-service:
     ports: !reset []
+    environment: *entra
     restart: unless-stopped
 
   maintenance-service:
     ports: !reset []
+    environment: *entra
     restart: unless-stopped
 
   notification-service:
     ports: !reset []
+    environment: *entra
     restart: unless-stopped
 
   frontend:
@@ -25,4 +35,5 @@ services:
     environment:
       # Requests must carry X-Origin-Verify with this value (added by API Gateway).
       ORIGIN_VERIFY_SECRET: ${ORIGIN_VERIFY_SECRET:?define ORIGIN_VERIFY_SECRET in .env}
+      AUTH_MODE: ${AUTH_MODE:-entra}
     restart: unless-stopped
