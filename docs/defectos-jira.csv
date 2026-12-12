@@ -1,0 +1,49 @@
+Summary,Issue Type,Priority,Labels,Labels,Labels,Status,Description
+DEF-01 Nginx respondía la SPA (200) en /internal y en rutas /api desconocidas,Bug,High,defecto-s8,gravedad-alta,impacto-alto,Hecho,"Id: DEF-01
+Gravedad: Alta
+Impacto: Alto. Expone desde Internet que existen rutas internas; afecta la seguridad de todo el sistema.
+Detectado en: CP-09, prueba manual en AWS (12/12)
+Corrección: frontend: Nginx responde 404 problem+json en /internal y /api/* desconocidas. Verificado en AWS.
+Commit: mensaje con DEF-01 en el repo indicado."
+DEF-02 El técnico podía agregar y editar la bitácora de una incidencia enviada a aprobación,Bug,Medium,defecto-s8,gravedad-media,impacto-medio,Hecho,"Id: DEF-02
+Gravedad: Media
+Impacto: Medio. El administrador aprueba un registro que puede cambiar; afecta a ADMIN y TECHNICIAN (RF-02, RF-03).
+Detectado en: Prueba manual en AWS (INC-1, 12/12)
+Corrección: maintenance-service: 422 si el técnico escribe fuera de Asignada o En curso. frontend: oculta el formulario.
+Commit: mensaje con DEF-02 en el repo indicado."
+DEF-03 El historial de la incidencia mostraba «Asignada → Asignada»,Bug,Low,defecto-s8,gravedad-baja,impacto-bajo,Hecho,"Id: DEF-03
+Gravedad: Baja
+Impacto: Bajo. Lectura confusa del historial, sin pérdida de datos.
+Detectado en: Prueba manual en AWS (INC-1, 12/12)
+Corrección: frontend: cada evento muestra su cambio de estado.
+Commit: mensaje con DEF-03 en el repo indicado."
+"DEF-04 La búsqueda de Activos, Sitios, Repuestos, Usuarios y Avisos recargaba la página y no filtraba",Bug,High,defecto-s8,gravedad-alta,impacto-alto,Hecho,"Id: DEF-04
+Gravedad: Alta
+Impacto: Alto. La búsqueda de 5 listados no funcionaba para ningún rol.
+Detectado en: CP-22 (E2E, ejecución 1)
+Corrección: frontend: el formulario de búsqueda ya no se envía de forma nativa.
+Commit: mensaje con DEF-04 en el repo indicado."
+DEF-05 El historial del activo no mostraba el nombre del usuario ni los valores anterior y nuevo,Bug,Medium,defecto-s8,gravedad-media,impacto-medio,Hecho,"Id: DEF-05
+Gravedad: Media
+Impacto: Medio. ADMIN y AUDITOR no podían saber quién cambió qué.
+Detectado en: CP-20 y CP-24 (E2E, ejecución 1)
+Corrección: frontend: nombre del usuario y «Campo: anterior → nuevo».
+Commit: mensaje con DEF-05 en el repo indicado."
+DEF-06 El listado de activos no tenía filtro por estado,Bug,Low,defecto-s8,gravedad-baja,impacto-bajo,Hecho,"Id: DEF-06
+Gravedad: Baja
+Impacto: Bajo. Se podía buscar por texto, pero no filtrar por estado.
+Detectado en: CP-22 paso 2 (E2E, ejecución 1)
+Corrección: asset-service: parámetro status. frontend: selector de estado.
+Commit: mensaje con DEF-06 en el repo indicado."
+DEF-07 Las bitácoras no se veían desde la ficha del activo,Bug,Medium,defecto-s8,gravedad-media,impacto-medio,Hecho,"Id: DEF-07
+Gravedad: Media
+Impacto: Medio. No se podía consultar el historial técnico de un equipo en un solo lugar.
+Detectado en: CP-35 (E2E, ejecución 1)
+Corrección: frontend: pestaña Bitácoras en la ficha del activo.
+Commit: mensaje con DEF-07 en el repo indicado."
+DEF-08 Un sitio no mostraba qué activos tiene,Bug,Low,defecto-s8,gravedad-baja,impacto-bajo,Hecho,"Id: DEF-08
+Gravedad: Baja
+Impacto: Bajo. El vínculo existía, pero solo se veía desde el activo.
+Detectado en: CP-58 (E2E, ejecución 1)
+Corrección: asset-service: GET /v1/sites/{id}/assets. frontend: Ver activos en cada sitio.
+Commit: mensaje con DEF-08 en el repo indicado."

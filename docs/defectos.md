@@ -1,0 +1,34 @@
+# Registro de defectos (S8)
+
+Al 12/12/2026 hay 8 defectos registrados: los 8 están corregidos y la regresión E2E pasa completa (43 de 43 casos automatizados). Este archivo es la fuente para cargarlos en Jira; `defectos-jira.csv` tiene los mismos datos en el formato de importación CSV de Jira.
+
+Cada defecto lleva las dos clasificaciones que pide la pauta:
+
+- **Gravedad** (qué tan grave es la falla): Crítica · Alta · Media · Baja.
+- **Impacto** (a quién y qué afecta): Alto (todos los usuarios o una función central) · Medio (un rol o una función secundaria) · Bajo (cosmético o con alternativa simple).
+
+Cada corrección se hizo en un commit propio, con el id del defecto en el mensaje (`fix(...): DEF-0X ...`), en el repo que indica la tabla.
+
+| Id | Defecto | Gravedad | Impacto | Detectado en | Corrección | Estado |
+| --- | --- | --- | --- | --- | --- | --- |
+| DEF-01 | Nginx respondía la SPA (200) en `/internal` y en rutas `/api` desconocidas, en vez de 404 | Alta | Alto: expone desde Internet que existen rutas internas; afecta la seguridad de todo el sistema | CP-09, prueba manual en AWS (12/12) | `frontend`: Nginx responde 404 problem+json en `/internal` y `/api/*` desconocidas | Corregido y verificado en AWS |
+| DEF-02 | El técnico podía agregar y editar la bitácora de una incidencia ya enviada a aprobación | Media | Medio: el administrador aprueba un registro que puede cambiar; afecta a ADMIN y TECHNICIAN en RF-02 y RF-03 | Prueba manual en AWS (INC-1, 12/12) | `maintenance-service`: la API responde 422 si el técnico escribe fuera de Asignada o En curso. `frontend`: oculta el formulario | Corregido |
+| DEF-03 | El historial de la incidencia mostraba «Asignada → Asignada» | Baja | Bajo: lectura confusa del historial, sin pérdida de datos | Prueba manual en AWS (INC-1, 12/12) | `frontend`: cada evento muestra su cambio de estado («Asignación de técnico (Abierta → Asignada)») | Corregido |
+| DEF-04 | La búsqueda de Activos, Sitios, Repuestos, Usuarios y Avisos recargaba la página y no filtraba | Alta | Alto: la búsqueda de 5 listados no funcionaba para ningún rol | CP-22 (E2E, ejecución 1) | `frontend`: el formulario de búsqueda ya no se envía de forma nativa | Corregido |
+| DEF-05 | El historial del activo mostraba el id técnico del usuario y no los valores anterior y nuevo | Media | Medio: ADMIN y AUDITOR no podían saber quién cambió qué | CP-20 y CP-24 (E2E, ejecución 1) | `frontend`: nombre del usuario y «Campo: anterior → nuevo» por cada cambio | Corregido |
+| DEF-06 | El listado de activos no tenía filtro por estado | Baja | Bajo: se podía buscar por texto, pero no filtrar por estado | CP-22 paso 2 (E2E, ejecución 1) | `asset-service`: parámetro `status`. `frontend`: selector de estado | Corregido |
+| DEF-07 | Las bitácoras no se veían desde la ficha del activo | Media | Medio: no se podía consultar el historial técnico de un equipo en un solo lugar | CP-35 (E2E, ejecución 1) | `frontend`: pestaña «Bitácoras» en la ficha del activo | Corregido |
+| DEF-08 | Un sitio no mostraba qué activos tiene | Baja | Bajo: el vínculo existía, pero solo se veía desde el activo | CP-58 (E2E, ejecución 1) | `asset-service`: `GET /v1/sites/{id}/assets`. `frontend`: «Ver activos» en cada sitio | Corregido |
+
+## Ejecuciones de la suite E2E
+
+| Ejecución | Fecha | Resultado | Qué pasó |
+| --- | --- | --- | --- |
+| 1 | 12/12/2026 16:02 | 40 pasan, 7 fallan, 3 no automatizados | 5 fallas eran defectos (DEF-04 a DEF-08). Las otras 2 eran errores de la propia prueba (CP-32 enviaba una descripción de 1 carácter; CP-38 usaba un técnico donde la regla exige un administrador) y se corrigieron en la prueba |
+| 2 (regresión) | 12/12/2026 16:09 | 43 pasan, 0 fallan, 3 no automatizados | Tras corregir DEF-02 a DEF-08. Detalle por caso en `evidencias/2026-12-12-e2e-regresion.md` |
+
+## Observaciones al Plan de Pruebas (para la v1.2)
+
+- **CP-40 y CP-41** necesitan horas fijas (10:00, 10:10, 11:30, 12:10…). La API usa la hora del servidor, así que no se automatizan en E2E; se prueban sembrando fechas en la base.
+- **CP-50** supone que una ejecución preventiva se registra a mano. En la arquitectura v2.5 el plan genera las ejecuciones (una por fecha), así que el caso debe reescribirse.
+- **CP-55** dice «mayor al límite (10 MB)»; el límite implementado es 8 MB (decisión abierta del repo `plataforma`). La prueba usa 9 MB.
