@@ -4,7 +4,7 @@ Aquí van las versiones vigentes de los documentos del curso, para que el docent
 
 | Documento | Versión vigente |
 | --- | --- |
-| Fundamentación y objetivos | pendiente de subir |
+| Fundamentación y objetivos | [v1.1](Fundamentacion_y_Objetivos_V1_1.docx) (12/12/2026): despliegue en AWS en lugar de Azure (EC2 + Docker Compose, API Gateway, S3, SSM, Learner Lab US$50); Node.js 24; homologación y factibilidad actualizadas; OE3 a OE5 según lo construido (avisos guardados y reintentados, preventivos sin job, script de despliegue, Playwright y k6) |
 | Metodología, tecnologías y arquitectura | pendiente de subir |
 | Arquitectura técnica (diagramas C4) | [v2.5](Arquitectura_Mantenimiento_Industrial_v2_5.docx) (12/12/2026): responde la observación sobre avisos (solicitud guardada en `maintenance.notification_requests`, detección por timeout/5xx/circuit breaker y reintento con backoff desde Maintenance, sección 6.4); sin job de preventivos (estado calculado al consultar); infraestructura en AWS (EC2 + Docker Compose, API Gateway, S3, SSM); Entra en tenant propio; ADR-015 y 6 diagramas nuevos |
 | Plan de trabajo | pendiente de subir |
