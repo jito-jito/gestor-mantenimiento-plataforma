@@ -53,6 +53,13 @@ for var in ORIGIN_VERIFY_SECRET BACKUP_BUCKET; do
     printf '%s=%s\n' "$var" "${!var}" >> .env.tmp && mv .env.tmp .env
   fi
 done
+# INTERNAL_API_KEY: key for the /internal/v1 calls between services. Generated once, never in git.
+grep -q '^INTERNAL_API_KEY=.' .env || printf 'INTERNAL_API_KEY=%s\n' "$(openssl rand -hex 32)" >> .env
+# DOCUMENTS_BUCKET: RF-09 files in S3 under documents/. Defaults to the backup bucket.
+if ! grep -q '^DOCUMENTS_BUCKET=.' .env; then
+  b=$(grep '^BACKUP_BUCKET=' .env | cut -d= -f2- || true)
+  [ -n "$b" ] && printf 'DOCUMENTS_BUCKET=%s\n' "$b" >> .env
+fi
 umask 022
 grep -q '^ORIGIN_VERIFY_SECRET=.' .env || { echo "Falta ORIGIN_VERIFY_SECRET en .env (ver README)"; exit 1; }
 sudo docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
