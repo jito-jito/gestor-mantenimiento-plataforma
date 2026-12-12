@@ -9,7 +9,7 @@ Aquí van las versiones vigentes de los documentos del curso, para que el docent
 | Arquitectura técnica (diagramas C4) | [v2.5](Arquitectura_Mantenimiento_Industrial_v2_5.docx) (12/12/2026): responde la observación sobre avisos (solicitud guardada en `maintenance.notification_requests`, detección por timeout/5xx/circuit breaker y reintento con backoff desde Maintenance, sección 6.4); sin job de preventivos (estado calculado al consultar); infraestructura en AWS (EC2 + Docker Compose, API Gateway, S3, SSM); Entra en tenant propio; ADR-015 y 6 diagramas nuevos |
 | Plan de trabajo | [v1.1](Propuesta_Plan_de_Trabajo_V1_1.docx) (12/12/2026): herramientas de cada fase en AWS y versiones reales; estado de cada actividad al 12/12 en Observaciones |
 | Plan de pruebas | [v1.1](Plan_de_Pruebas_V1_1.docx) (12/12/2026): CP-07 con precondición y caso de control; CP-40 y CP-41 con datos concretos (promedios de 20 y 90 min); sección 8.5 y CP-59 con el procedimiento de recuperación (RPO ≤ 24 h, RTO ≤ 4 h); entorno de pruebas en AWS |
-| Plan de gestión de calidad | pendiente de subir |
+| Plan de gestión de calidad | [v1.1](Plan_Gestion_Calidad_V1_1.docx) (12/12/2026): instrumentos de medición con el stack construido; registro de resultados completo al 12/12 (requisitos 10/10, p95 25 ms, 0 defectos altos abiertos, E2E 43/43, cobertura 57 a 72 % bajo la meta de 80 %); referencia a Arquitectura v2.5 |
 | Plan de gestión de riesgos | [v1.1](Plan_Gestion_Riesgos_V1_1.docx) (12/12/2026): R13 (ausencia de un integrante) con probabilidad, impacto, prioridad, prevención, quién asume, accesos y aviso al docente; infraestructura en AWS |
 | Plan de comunicaciones | pendiente de subir |
 | Modelo de datos (ERD) | pendiente de subir |
