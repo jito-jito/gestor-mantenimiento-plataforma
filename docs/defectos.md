@@ -1,6 +1,6 @@
 # Registro de defectos (S8)
 
-Al 12/12/2026 hay 8 defectos registrados: los 8 están corregidos y la regresión E2E pasa completa (43 de 43 casos automatizados). Este archivo es la fuente para cargarlos en Jira; `defectos-jira.csv` tiene los mismos datos en el formato de importación CSV de Jira.
+Al 12/12/2026 hay 9 defectos registrados: los 9 están corregidos y la regresión E2E pasa completa (43 de 43 casos automatizados). Este archivo es la fuente para cargarlos en Jira; `defectos-jira.csv` tiene los mismos datos en el formato de importación CSV de Jira.
 
 Cada defecto lleva las dos clasificaciones que pide la pauta:
 
@@ -19,13 +19,15 @@ Cada corrección se hizo en un commit propio, con el id del defecto en el mensaj
 | DEF-06 | El listado de activos no tenía filtro por estado | Baja | Bajo: se podía buscar por texto, pero no filtrar por estado | CP-22 paso 2 (E2E, ejecución 1) | `asset-service`: parámetro `status`. `frontend`: selector de estado | Corregido |
 | DEF-07 | Las bitácoras no se veían desde la ficha del activo | Media | Medio: no se podía consultar el historial técnico de un equipo en un solo lugar | CP-35 (E2E, ejecución 1) | `frontend`: pestaña «Bitácoras» en la ficha del activo | Corregido |
 | DEF-08 | Un sitio no mostraba qué activos tiene | Baja | Bajo: el vínculo existía, pero solo se veía desde el activo | CP-58 (E2E, ejecución 1) | `asset-service`: `GET /v1/sites/{id}/assets`. `frontend`: «Ver activos» en cada sitio | Corregido |
+| DEF-09 | Los selectores de activo de «Reportar incidencia» y «Nuevo plan» mostraban solo los primeros 100 activos | Media | Alto: con más de 100 activos no se podía reportar una falla ni planificar sobre la mayoría de los equipos | Prueba de carga con 2.000 activos (CP-25 y CP-49 fallaron con ese volumen) | `frontend`: campo «Buscar activo» que filtra en la API por código o nombre | Corregido |
 
 ## Ejecuciones de la suite E2E
 
 | Ejecución | Fecha | Resultado | Qué pasó |
 | --- | --- | --- | --- |
 | 1 | 12/12/2026 16:02 | 36 pasan, 7 fallan, 3 no automatizados | 5 fallas eran defectos (DEF-04 a DEF-08). Las otras 2 eran errores de la propia prueba (CP-32 enviaba una descripción de 1 carácter; CP-38 usaba un técnico donde la regla exige un administrador) y se corrigieron en la prueba |
-| 2 (regresión) | 12/12/2026 16:09 | 43 pasan, 0 fallan, 3 no automatizados | Tras corregir DEF-02 a DEF-08. Detalle por caso en `evidencias/2026-12-12-e2e-regresion.md` |
+| 2 | 12/12/2026 16:09 | 43 pasan, 0 fallan, 3 no automatizados | Tras corregir DEF-02 a DEF-08. Reporte reemplazado por la ejecución 3 |
+| 3 (regresión final) | 12/12/2026 17:56 | 43 pasan, 0 fallan, 3 no automatizados | Tras DEF-09 y las optimizaciones (índices, gzip). Base de datos limpia. Detalle por caso en `evidencias/2026-12-12-e2e-regresion.md` |
 
 ## Observaciones al Plan de Pruebas (para la v1.2)
 

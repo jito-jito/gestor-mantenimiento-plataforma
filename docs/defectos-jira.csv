@@ -47,3 +47,9 @@ Impacto: Bajo. El vínculo existía, pero solo se veía desde el activo.
 Detectado en: CP-58 (E2E, ejecución 1)
 Corrección: asset-service: GET /v1/sites/{id}/assets. frontend: Ver activos en cada sitio.
 Commit: mensaje con DEF-08 en el repo indicado."
+DEF-09 Los selectores de activo mostraban solo los primeros 100 activos,Bug,Medium,defecto-s8,gravedad-media,impacto-alto,Hecho,"Id: DEF-09
+Gravedad: Media
+Impacto: Alto. Con más de 100 activos no se podía reportar una falla ni planificar sobre la mayoría de los equipos.
+Detectado en: prueba de carga con 2.000 activos (CP-25 y CP-49 fallaron con ese volumen)
+Corrección: frontend: campo Buscar activo que filtra en la API por código o nombre.
+Commit: mensaje con DEF-09 en el repo indicado."
