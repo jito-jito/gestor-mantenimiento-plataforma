@@ -59,3 +59,15 @@ Impacto: Alto. El administrador no podía dar acceso a personas nuevas y el corr
 Detectado en: prueba manual en AWS de la creación de usuarios conectada a Entra ID (correos Gmail y Hotmail)
 Corrección: maintenance-service: reintenta la asignación del rol mientras la cuenta invitada se propaga en Entra ID; si no lo logra responde 503 sin guardar nada.
 Commit: mensaje con DEF-10 en el repo indicado."
+DEF-11 Todos los estados no mostraba las incidencias cerradas ni canceladas,Bug,Medium,defecto-s8,gravedad-media,impacto-medio,Hecho,"Id: DEF-11
+Gravedad: Media
+Impacto: Medio. ADMIN y AUDITOR no encontraban incidencias terminadas desde el listado.
+Detectado en: revisión de la interfaz por el equipo
+Corrección: frontend: Todos los estados (por defecto) pide también las cerradas y canceladas. Caso E2E DEF-11.
+Commit: mensaje con DEF-11 en el repo indicado."
+DEF-12 Los checkbox de sitios del activo ocupaban todo el ancho,Bug,Low,defecto-s8,gravedad-baja,impacto-bajo,Hecho,"Id: DEF-12
+Gravedad: Baja
+Impacto: Bajo. La pantalla se veía rota, pero funcionaba.
+Detectado en: revisión de la interfaz por el equipo
+Corrección: frontend: los checkbox mantienen su tamaño y quedan junto a su etiqueta.
+Commit: mensaje con DEF-12 en el repo indicado."

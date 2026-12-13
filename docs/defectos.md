@@ -1,6 +1,6 @@
 # Registro de defectos (S8)
 
-Al 13/12/2026 hay 10 defectos registrados: los 10 están corregidos y la regresión E2E pasa completa (43 de 43 casos automatizados). Este archivo es la fuente para cargarlos en Jira; `defectos-jira.csv` tiene los mismos datos en el formato de importación CSV de Jira.
+Al 13/12/2026 hay 12 defectos registrados: los 12 están corregidos y la regresión E2E pasa completa (44 de 44 casos automatizados). Este archivo es la fuente para cargarlos en Jira; `defectos-jira.csv` tiene los mismos datos en el formato de importación CSV de Jira.
 
 Cada defecto lleva las dos clasificaciones que pide la pauta:
 
@@ -21,6 +21,8 @@ Cada corrección se hizo en un commit propio, con el id del defecto en el mensaj
 | DEF-08 | Un sitio no mostraba qué activos tiene | Baja | Bajo: el vínculo existía, pero solo se veía desde el activo | CP-58 (E2E, ejecución 1) | `asset-service`: `GET /v1/sites/{id}/assets`. `frontend`: «Ver activos» en cada sitio | Corregido |
 | DEF-09 | Los selectores de activo de «Reportar incidencia» y «Nuevo plan» mostraban solo los primeros 100 activos | Media | Alto: con más de 100 activos no se podía reportar una falla ni planificar sobre la mayoría de los equipos | Prueba de carga con 2.000 activos (CP-25 y CP-49 fallaron con ese volumen) | `frontend`: campo «Buscar activo» que filtra en la API por código o nombre | Corregido |
 | DEF-10 | Al crear un usuario con un correo nuevo, la invitación a Entra ID se enviaba, pero la asignación del rol fallaba («Not a valid reference update») y la plataforma no guardaba al usuario | Alta | Alto: el administrador no podía dar acceso a personas nuevas, y el correo quedaba invitado en Entra ID sin rol | Prueba manual en AWS de la creación de usuarios conectada a Entra ID (12/12, correos Gmail y Hotmail) | `maintenance-service`: reintenta la asignación del rol unos 15 s (esperas de 1 a 5 s) mientras la cuenta invitada se propaga en Entra ID; si no lo logra, responde 503 sin guardar nada. Pruebas unitarias con una cuenta que tarda en propagarse | Corregido |
+| DEF-11 | En Incidencias, «Todos los estados» no mostraba las cerradas ni las canceladas | Media | Medio: ADMIN y AUDITOR no encontraban incidencias terminadas desde el listado | Revisión de la interfaz por el equipo (13/12) | `frontend`: «Todos los estados» (por defecto) pide también las incidencias cerradas y canceladas. Nuevo caso E2E «DEF-11» | Corregido |
+| DEF-12 | En la ficha del activo, pestaña Sitios, cada checkbox ocupaba todo el ancho y quedaba lejos del nombre del sitio | Baja | Bajo: la pantalla se veía rota, pero funcionaba | Revisión de la interfaz por el equipo (13/12) | `frontend`: los checkbox mantienen su tamaño y quedan junto a su etiqueta, una fila por sitio | Corregido |
 
 ## Ejecuciones de la suite E2E
 
@@ -31,6 +33,8 @@ Cada corrección se hizo en un commit propio, con el id del defecto en el mensaj
 | 3 (regresión final) | 12/12/2026 17:56 | 43 pasan, 0 fallan, 3 no automatizados | Tras DEF-09 y las optimizaciones (índices, gzip). Base de datos limpia. Detalle por caso en `evidencias/2026-12-12-e2e-regresion.md` |
 
 Después de la regresión final se agregó la creación de usuarios conectada a Entra ID (RF-06): la suite E2E se volvió a ejecutar en local (43 de 43) y el flujo se probó en AWS, donde apareció DEF-10. Tras corregirlo, el usuario de prueba se creó, recibió la invitación, la aceptó e ingresó como técnico (13/12).
+
+La revisión de la interfaz del 13/12 encontró DEF-11 y DEF-12 y pidió dos mejoras que se aplicaron: calendario mensual de preventivos (angular-calendar) y una pasada de espaciado y estilos. La regresión posterior, con base de datos limpia, pasa 44 de 44 casos automatizados (se agregó el caso DEF-11). Queda como mejora para la evaluación final que un activo tenga un solo sitio obligatorio: hoy el diseño (arquitectura v2.5 y CP-58) permite varios.
 
 ## Observaciones al Plan de Pruebas (para la v1.2)
 
