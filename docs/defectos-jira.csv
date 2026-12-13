@@ -53,3 +53,9 @@ Impacto: Alto. Con más de 100 activos no se podía reportar una falla ni planif
 Detectado en: prueba de carga con 2.000 activos (CP-25 y CP-49 fallaron con ese volumen)
 Corrección: frontend: campo Buscar activo que filtra en la API por código o nombre.
 Commit: mensaje con DEF-09 en el repo indicado."
+DEF-10 Crear un usuario con correo nuevo fallaba al asignar el rol en Entra ID,Bug,High,defecto-s8,gravedad-alta,impacto-alto,Hecho,"Id: DEF-10
+Gravedad: Alta
+Impacto: Alto. El administrador no podía dar acceso a personas nuevas y el correo quedaba invitado en Entra ID sin rol.
+Detectado en: prueba manual en AWS de la creación de usuarios conectada a Entra ID (correos Gmail y Hotmail)
+Corrección: maintenance-service: reintenta la asignación del rol mientras la cuenta invitada se propaga en Entra ID; si no lo logra responde 503 sin guardar nada.
+Commit: mensaje con DEF-10 en el repo indicado."
