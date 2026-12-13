@@ -43,7 +43,10 @@ services:
     ports: !reset []
     environment:
       <<: *entra
-      MAIL_PROVIDER: log
+      # RF-05: "resend" (real e-mail) when deploy-ec2.sh finds the Resend key in SSM; else "log".
+      MAIL_PROVIDER: ${MAIL_PROVIDER:-log}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      MAIL_FROM: ${MAIL_FROM:-Gestor de Mantenimiento <avisos@notificaciones.vyon.ltda>}
     restart: unless-stopped
 
   frontend:

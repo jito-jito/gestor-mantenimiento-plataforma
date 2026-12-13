@@ -132,6 +132,14 @@ Usuarios con acceso (la aplicación exige un rol asignado):
 
 Para dar acceso a otra persona, el administrador la crea en la pantalla **Usuarios** de la plataforma con su correo y su rol: Maintenance la invita a Entra ID (le llega un correo de invitación) y le asigna el rol en la aplicación. Al aceptar la invitación entra con su propio correo. Cambiar el rol en la plataforma también lo cambia en Entra ID; la baja es solo de la plataforma. Sin la integración configurada, el acceso se da a mano: Entra ID › Aplicaciones empresariales › Gestor Mantenimiento SPA › Usuarios y grupos › Agregar asignación. Para volver al ingreso de demostración en AWS: `AUTH_MODE=demo` en `.env` y desplegar de nuevo.
 
+### Correo real de los avisos (RF-05, una vez)
+
+Amazon SES no está habilitado en el Learner Lab, así que los avisos salen por [Resend](https://resend.com) desde `avisos@notificaciones.vyon.ltda` (dominio verificado en Resend). Se guarda la API key en SSM desde CloudShell y se despliega de nuevo; `deploy-ec2.sh` la lee y activa `MAIL_PROVIDER=resend` en el Notification Service. Sin la clave, los avisos solo se registran en el log.
+
+```bash
+read -rsp "API key de Resend: " K; echo; aws ssm put-parameter --name /gestor-mantenimiento/resend-api-key --type SecureString --value "$K" --overwrite >/dev/null && echo guardado; unset K
+```
+
 ### Conectar la creación de usuarios con Entra ID (una vez)
 
 1. En Entra ID, registrar la aplicación **Gestor Mantenimiento Directorio** (solo cuentas de este directorio, sin URI de redirección).

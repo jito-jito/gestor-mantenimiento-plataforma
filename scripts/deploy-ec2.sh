@@ -73,6 +73,13 @@ if command -v aws >/dev/null; then
     set_env DIRECTORY_CLIENT_SECRET "$dir_secret"
   fi
   unset dir_secret
+  # RF-05: real e-mail through Resend when its API key is in SSM.
+  resend_key=$(ssm resend-api-key)
+  if [ -n "$resend_key" ]; then
+    set_env MAIL_PROVIDER resend
+    set_env RESEND_API_KEY "$resend_key"
+  fi
+  unset resend_key
 fi
 umask 022
 grep -q '^ORIGIN_VERIFY_SECRET=.' .env || { echo "Falta ORIGIN_VERIFY_SECRET en .env (ver README)"; exit 1; }
