@@ -1,6 +1,6 @@
 # Registro de defectos (S8)
 
-Al 13/12/2026 hay 18 defectos registrados: los 18 están corregidos y la regresión E2E pasa completa (46 de 46 casos automatizados). Este archivo es la fuente para cargarlos en Jira; `defectos-jira.csv` tiene los mismos datos en el formato de importación CSV de Jira.
+Al 13/12/2026 hay 21 defectos registrados: los 21 están corregidos y la regresión E2E pasa completa (49 de 49 casos automatizados). Este archivo es la fuente para cargarlos en Jira; `defectos-jira.csv` tiene los mismos datos en el formato de importación CSV de Jira.
 
 Cada defecto lleva las dos clasificaciones que pide la pauta:
 
@@ -29,6 +29,9 @@ Cada corrección se hizo en un commit propio, con el id del defecto en el mensaj
 | DEF-16 | La subida de documentos confiaba en el tipo que declara el navegador: un ejecutable renombrado a `.pdf` se aceptaba | Media | Medio: se podían guardar y luego descargar archivos peligrosos como si fueran manuales | Revisión del código por el equipo (observación H08, 13/12) | `asset-service`: la extensión debe coincidir con el tipo y los primeros bytes deben ser los del formato; si no, 422. Pruebas de servicio con cada formato | Corregido |
 | DEF-17 | Un aviso podía anularse mientras se enviaba, y el resultado del envío pisaba la anulación | Baja | Bajo: la ventana es de segundos, pero el aviso quedaba «enviado» aunque el administrador lo había anulado | Revisión del código por el equipo (observación H10, 13/12) | `notification-service`: el intento de entrega se reserva al tomar el aviso; anular o editar durante el envío responde 409, y el resultado ya no pisa una anulación. Pruebas de servicio | Corregido |
 | DEF-18 | El selector de técnicos (asignar incidencia, plan preventivo) mostraba solo los primeros 100 | Baja | Bajo: con más de 100 técnicos no se podía asignar a los demás | Revisión del código por el equipo (observación H09, 13/12) | `frontend`: campo «Buscar técnico» que filtra en la API, como el de activos (DEF-09). Nuevo caso E2E «H09» | Corregido |
+| DEF-19 | Varios listados se quedaban en los primeros 100: bitácoras, sitios, repuestos, avisos, usuarios, planes preventivos, los sitios de la ficha del activo y los nombres de los historiales | Baja | Bajo con los datos actuales: al pasar de 100 registros, los demás no se veían ni se podían elegir | Revisión del código por el equipo (observación H09, 13/12) | `frontend`: paginador «Anterior / Siguiente» en los listados, «Cargar más» en la bitácora, buscador de sitios en la ficha del activo y nombres de todas las páginas de usuarios. Nuevo caso E2E «H09» con 101 sitios | Corregido |
+| DEF-20 | Editar una incidencia y dar de baja un registro de bitácora existían en la API pero no en la pantalla | Media | Medio: RF-02 y RF-03 piden esas operaciones y el usuario no podía hacerlas | Revisión del código por el equipo (observación H07, 13/12) | `frontend`: «Editar» en la incidencia (título, descripción y prioridad; el historial muestra «Campo: anterior → nuevo») y «Dar de baja» con motivo en cada registro de bitácora. Dos casos E2E «H07» | Corregido |
+| DEF-21 | El historial era de solo inserción solo por convención: el usuario SQL de cada servicio podía modificarlo o borrarlo | Media | Medio: la trazabilidad no estaba garantizada ante un error de código o una corrección manual | Revisión del código por el equipo (observación H06, 13/12) | `asset-service` y `maintenance-service`: migración con triggers que rechazan UPDATE, DELETE y TRUNCATE en las 7 tablas de historial. Pruebas de servicio y verificación en PostgreSQL 18 | Corregido |
 
 ## Ejecuciones de la suite E2E
 
@@ -42,7 +45,9 @@ Después de la regresión final se agregó la creación de usuarios conectada a 
 
 La revisión de la interfaz del 13/12 encontró DEF-11 y DEF-12 y pidió dos mejoras que se aplicaron: calendario mensual de preventivos (angular-calendar) y una pasada de espaciado y estilos. La regresión posterior, con base de datos limpia, pasa 44 de 44 casos automatizados (se agregó el caso DEF-11). Queda como mejora para la evaluación final que un activo tenga un solo sitio obligatorio: hoy el diseño (arquitectura v2.5 y CP-58) permite varios. Después se agregó la versión para teléfono (caso RESP-01).
 
-Una revisión del código del 13/12 dejó 14 observaciones (H01 a H14) para validar. El equipo confirmó y corrigió H02 (DEF-13), H01 (DEF-14), H05 (DEF-15), H08 (DEF-16), H10 (DEF-17) y H09 en el selector de técnicos (DEF-18); la regresión posterior, con base de datos limpia, pasa 46 de 46 (se agregó el caso H09). Las demás observaciones siguen en revisión.
+Una revisión del código del 13/12 dejó 14 observaciones (H01 a H14) para validar. El equipo confirmó y corrigió H02 (DEF-13), H01 (DEF-14), H05 (DEF-15), H08 (DEF-16), H10 (DEF-17) y H09 en el selector de técnicos (DEF-18); la regresión posterior, con base de datos limpia, pasa 46 de 46 (se agregó el caso H09). Después se corrigieron H09 completo (DEF-19), H07 (DEF-20) y H06 (DEF-21); la regresión, con base limpia, pasa 49 de 49. H03 (Entra ID y la base no comparten transacción) se documentó en el README de `maintenance-service`: el orden de los pasos deja siempre un estado conocido que se corrige solo o con un reintento.
+
+Quedan con tope de 100, a propósito: «Mis tareas» del técnico (sus incidencias abiertas), los reportes guardados y la cola de avisos por entregar, que en la operación real no se acercan a ese número. Siguen abiertas H04, H11, H12, H13 y H14.
 
 ## Observaciones al Plan de Pruebas (para la v1.2)
 

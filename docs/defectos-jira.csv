@@ -107,3 +107,21 @@ Impacto: Bajo. Con más de 100 técnicos no se podía asignar a los demás.
 Detectado en: revisión del código por el equipo (observación H09)
 Corrección: frontend: campo Buscar técnico que filtra en la API. Caso E2E H09.
 Commit: mensaje con DEF-18 en el repo indicado."
+DEF-19 Varios listados se quedaban en los primeros 100,Bug,Low,defecto-s8,gravedad-baja,impacto-bajo,Hecho,"Id: DEF-19
+Gravedad: Baja
+Impacto: Bajo. Al pasar de 100 registros los demás no se veían ni se podían elegir.
+Detectado en: revisión del código por el equipo (observación H09)
+Corrección: frontend: paginador, Cargar más en bitácora, buscador de sitios en la ficha del activo. Caso E2E H09.
+Commit: mensaje con DEF-19 en el repo indicado."
+DEF-20 Editar incidencia y dar de baja bitácora no tenían pantalla,Bug,Medium,defecto-s8,gravedad-media,impacto-medio,Hecho,"Id: DEF-20
+Gravedad: Media
+Impacto: Medio. RF-02 y RF-03 piden esas operaciones.
+Detectado en: revisión del código por el equipo (observación H07)
+Corrección: frontend: Editar incidencia con historial de cambios y Dar de baja con motivo en la bitácora. Casos E2E H07.
+Commit: mensaje con DEF-20 en el repo indicado."
+DEF-21 El historial era de solo inserción solo por convención,Bug,Medium,defecto-s8,gravedad-media,impacto-medio,Hecho,"Id: DEF-21
+Gravedad: Media
+Impacto: Medio. La trazabilidad no estaba garantizada.
+Detectado en: revisión del código por el equipo (observación H06)
+Corrección: asset-service y maintenance-service: triggers que rechazan UPDATE, DELETE y TRUNCATE en los historiales.
+Commit: mensaje con DEF-21 en el repo indicado."

@@ -127,6 +127,8 @@ test.describe('RF-10 Sitios', () => {
     await page.goto(`/activos/${asset.id}`);
     await page.getByRole('tab', { name: 'Sitios' }).click();
     for (const code of ['CP58A', 'CP58B']) {
+      // H09: con muchos sitios, la ficha los busca en la API; los marcados quedan visibles.
+      await page.getByLabel('Buscar sitio').fill(`${code}-${RUN}`);
       await page.getByRole('checkbox', { name: new RegExp(`${code}-${RUN}`) }).check();
     }
     await page.getByRole('button', { name: 'Guardar sitios' }).click();
