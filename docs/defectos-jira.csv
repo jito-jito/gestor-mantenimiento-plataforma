@@ -83,3 +83,27 @@ Impacto: Bajo. Un error de configuración habría ocultado que no salía ningún
 Detectado en: revisión del código por el equipo (observación H01)
 Corrección: notification-service no inicia con un proveedor mal configurado; producción exige MAIL_PROVIDER.
 Commit: mensaje con DEF-14 en el repo indicado."
+DEF-15 Una bitácora podía mezclar equipos distintos,Bug,Medium,defecto-s8,gravedad-media,impacto-medio,Hecho,"Id: DEF-15
+Gravedad: Media
+Impacto: Medio. El trabajo aparecía en el historial del equipo equivocado y alteraba los reportes.
+Detectado en: revisión del código por el equipo (observación H05)
+Corrección: maintenance-service: el activo sale de la incidencia o la ejecución; una referencia que no coincide responde 422.
+Commit: mensaje con DEF-15 en el repo indicado."
+DEF-16 Documentos validados solo por el tipo que declara el navegador,Bug,Medium,defecto-s8,gravedad-media,impacto-medio,Hecho,"Id: DEF-16
+Gravedad: Media
+Impacto: Medio. Se podía subir un ejecutable renombrado a .pdf.
+Detectado en: revisión del código por el equipo (observación H08)
+Corrección: asset-service: la extensión y los primeros bytes deben corresponder al formato; si no, 422.
+Commit: mensaje con DEF-16 en el repo indicado."
+DEF-17 Un aviso podía anularse mientras se enviaba,Bug,Low,defecto-s8,gravedad-baja,impacto-bajo,Hecho,"Id: DEF-17
+Gravedad: Baja
+Impacto: Bajo. El resultado del envío pisaba la anulación.
+Detectado en: revisión del código por el equipo (observación H10)
+Corrección: notification-service: anular o editar durante el envío responde 409 y el resultado no pisa una anulación.
+Commit: mensaje con DEF-17 en el repo indicado."
+DEF-18 El selector de técnicos mostraba solo los primeros 100,Bug,Low,defecto-s8,gravedad-baja,impacto-bajo,Hecho,"Id: DEF-18
+Gravedad: Baja
+Impacto: Bajo. Con más de 100 técnicos no se podía asignar a los demás.
+Detectado en: revisión del código por el equipo (observación H09)
+Corrección: frontend: campo Buscar técnico que filtra en la API. Caso E2E H09.
+Commit: mensaje con DEF-18 en el repo indicado."

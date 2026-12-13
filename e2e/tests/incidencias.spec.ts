@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { advance, api, newAsset, newTicket, ok, RUN, signIn, USERS, type Ticket } from './support';
+import { advance, api, newAsset, newTicket, ok, RUN, signIn, userId, USERS, type Ticket } from './support';
 
 interface History {
   history: { action: string; toStatus: string | null; actorId: string; changeData: Record<string, unknown> }[];
@@ -157,5 +157,23 @@ test.describe('RF-02 Incidencias', () => {
     const row = page.getByRole('row', { name: new RegExp(`Cerrada ${RUN}`) });
     await expect(row).toBeVisible();
     await expect(row.locator('.chip[data-ticket="CLOSED"]')).toHaveText('Cerrada');
+  });
+
+  test('H09 El buscador de técnicos filtra en la API, no solo los primeros 100', async ({ page }) => {
+    await userId(USERS.tech2);
+    await userId(USERS.tech3);
+    const asset = await newAsset('H09');
+    const t = await newTicket(USERS.admin, asset.id, 'NORMAL', `Buscar técnico ${RUN}`);
+    await signIn(page, USERS.admin);
+    await page.goto(`/incidencias/${t.id}`);
+    await page.getByRole('button', { name: 'Asignar técnico' }).click();
+    const panel = page.getByRole('region', { name: 'Asignar técnico' });
+    const options = panel.locator('select option:not([disabled])');
+    await expect(options.filter({ hasText: 'Técnico Tres' })).toHaveCount(1);
+    await panel.getByRole('searchbox', { name: 'Buscar técnico' }).fill('tecnico2@');
+    await expect(options).toHaveText(['Técnico Dos (tecnico2@demo.local)']);
+    await panel.getByRole('combobox').selectOption({ label: 'Técnico Dos (tecnico2@demo.local)' });
+    await panel.getByRole('button', { name: 'Asignar', exact: true }).click();
+    await expect(page.locator('.chip[data-ticket="ASSIGNED"]')).toBeVisible();
   });
 });
