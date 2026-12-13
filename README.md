@@ -104,7 +104,7 @@ cd ../gestor-mantenimiento-frontend && npm install && npm start     # http://loc
 | RF-02 Incidencias: reportar, asignar, iniciar, enviar a aprobación, aprobar o rechazar el cierre, cancelar e historial. El técnico ve las asignadas y las que reportó (CP-07) | API y pantalla operativas |
 | RF-03 Bitácoras en incidencias y ejecuciones preventivas, con versiones de cada edición | API y pantalla operativas |
 | RF-04 Reportes: indicadores por período (incidencias por estado, fallas por activo, tiempos de respuesta y reparación, cumplimiento preventivo) y reportes guardados | API y pantalla operativas |
-| RF-05 Avisos por correo: intentos de entrega, aviso manual, reenvío y anulación; cola de salida en Mantenimiento con reintentos (1, 2, 4, 8 y 16 min) | API y pantalla operativas. El correo se registra en el log (`MAIL_PROVIDER=log`) |
+| RF-05 Avisos por correo: intentos de entrega, aviso manual, reenvío y anulación; cola de salida en Mantenimiento con reintentos (1, 2, 4, 8 y 16 min) | API y pantalla operativas. En AWS el correo sale de verdad por Resend desde `avisos@notificaciones.vyon.ltda` (probado el 13/12); en local se registra en el log (`MAIL_PROVIDER=log`) |
 | RF-06 Usuarios: alta, rol, baja; registro automático en el primer ingreso | API y pantalla operativas |
 | RF-07 Preventivos: planes, calendario de ejecuciones, vencidas, ejecución con bitácora | API y pantalla operativas |
 | RF-08 Repuestos con stock y stock mínimo | API y pantalla operativas |
