@@ -144,4 +144,18 @@ test.describe('RF-02 Incidencias', () => {
     await submit.tap();
     await expect(page).toHaveURL(/\/incidencias\/[0-9a-f-]{36}$/);
   });
+
+  test('DEF-11 «Todos los estados» (por defecto) también lista las cerradas', async ({ page }) => {
+    const asset = await newAsset('DEF11');
+    const ticket = await newTicket(USERS.tech, asset.id, 'NORMAL', `Cerrada ${RUN}`);
+    await advance(ticket, 'CLOSED');
+    await signIn(page, USERS.admin);
+    await page.goto('/incidencias');
+    await expect(page.locator('#ticket-status')).toHaveValue('');
+    await page.getByPlaceholder('Buscar por título o activo').fill(`Cerrada ${RUN}`);
+    await page.getByRole('button', { name: 'Buscar' }).click();
+    const row = page.getByRole('row', { name: new RegExp(`Cerrada ${RUN}`) });
+    await expect(row).toBeVisible();
+    await expect(row.locator('.chip[data-ticket="CLOSED"]')).toHaveText('Cerrada');
+  });
 });
