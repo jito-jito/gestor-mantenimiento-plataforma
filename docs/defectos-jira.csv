@@ -71,3 +71,15 @@ Impacto: Bajo. La pantalla se veía rota, pero funcionaba.
 Detectado en: revisión de la interfaz por el equipo
 Corrección: frontend: los checkbox mantienen su tamaño y quedan junto a su etiqueta.
 Commit: mensaje con DEF-12 en el repo indicado."
+DEF-13 Un usuario dado de baja seguía pudiendo usar la API,Bug,High,defecto-s8,gravedad-alta,impacto-alto,Hecho,"Id: DEF-13
+Gravedad: Alta
+Impacto: Alto. Una persona dada de baja podía seguir usando la API mientras su token fuera válido y volver a iniciar sesión.
+Detectado en: revisión del código por el equipo (observación H02)
+Corrección: maintenance-service: 403 en todos los endpoints para un usuario dado de baja y la baja quita sus roles en Entra ID.
+Commit: mensaje con DEF-13 en el repo indicado."
+DEF-14 Sin clave de Resend los avisos se marcaban enviados sin correo,Bug,Low,defecto-s8,gravedad-baja,impacto-bajo,Hecho,"Id: DEF-14
+Gravedad: Baja
+Impacto: Bajo. Un error de configuración habría ocultado que no salía ningún correo.
+Detectado en: revisión del código por el equipo (observación H01)
+Corrección: notification-service no inicia con un proveedor mal configurado; producción exige MAIL_PROVIDER.
+Commit: mensaje con DEF-14 en el repo indicado."

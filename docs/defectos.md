@@ -1,6 +1,6 @@
 # Registro de defectos (S8)
 
-Al 13/12/2026 hay 12 defectos registrados: los 12 están corregidos y la regresión E2E pasa completa (44 de 44 casos automatizados). Este archivo es la fuente para cargarlos en Jira; `defectos-jira.csv` tiene los mismos datos en el formato de importación CSV de Jira.
+Al 13/12/2026 hay 14 defectos registrados: los 14 están corregidos y la regresión E2E pasa completa (45 de 45 casos automatizados). Este archivo es la fuente para cargarlos en Jira; `defectos-jira.csv` tiene los mismos datos en el formato de importación CSV de Jira.
 
 Cada defecto lleva las dos clasificaciones que pide la pauta:
 
@@ -23,6 +23,8 @@ Cada corrección se hizo en un commit propio, con el id del defecto en el mensaj
 | DEF-10 | Al crear un usuario con un correo nuevo, la invitación a Entra ID se enviaba, pero la asignación del rol fallaba («Not a valid reference update») y la plataforma no guardaba al usuario | Alta | Alto: el administrador no podía dar acceso a personas nuevas, y el correo quedaba invitado en Entra ID sin rol | Prueba manual en AWS de la creación de usuarios conectada a Entra ID (12/12, correos Gmail y Hotmail) | `maintenance-service`: reintenta la asignación del rol unos 15 s (esperas de 1 a 5 s) mientras la cuenta invitada se propaga en Entra ID; si no lo logra, responde 503 sin guardar nada. Pruebas unitarias con una cuenta que tarda en propagarse | Corregido |
 | DEF-11 | En Incidencias, «Todos los estados» no mostraba las cerradas ni las canceladas | Media | Medio: ADMIN y AUDITOR no encontraban incidencias terminadas desde el listado | Revisión de la interfaz por el equipo (13/12) | `frontend`: «Todos los estados» (por defecto) pide también las incidencias cerradas y canceladas. Nuevo caso E2E «DEF-11» | Corregido |
 | DEF-12 | En la ficha del activo, pestaña Sitios, cada checkbox ocupaba todo el ancho y quedaba lejos del nombre del sitio | Baja | Bajo: la pantalla se veía rota, pero funcionaba | Revisión de la interfaz por el equipo (13/12) | `frontend`: los checkbox mantienen su tamaño y quedan junto a su etiqueta, una fila por sitio | Corregido |
+| DEF-13 | Un usuario dado de baja en la plataforma seguía pudiendo usar la API: solo `/users/me` revisaba la baja, y su rol en Entra ID seguía asignado | Alta | Alto: una persona sin acceso podía seguir leyendo y registrando datos llamando la API directamente mientras su token fuera válido, y volver a iniciar sesión | Revisión del código por el equipo (observación H02, 13/12) | `maintenance-service`: `ActiveUserGuard` responde 403 en todos los endpoints a un usuario dado de baja, desde la llamada siguiente; la baja le quita en Entra ID todos los roles de la aplicación (si Entra ID no responde, 503 y el usuario sigue activo). Pruebas de servicio y unitaria de Graph | Corregido |
+| DEF-14 | Si faltaba la clave de Resend, el servicio de avisos pasaba en silencio al modo «log» y marcaba los avisos como enviados sin que saliera ningún correo | Baja | Bajo: no ocurrió en AWS, pero un error de configuración habría ocultado que nadie recibía avisos | Revisión del código por el equipo (observación H01, 13/12) | `notification-service`: un proveedor pedido que no puede funcionar detiene el servicio al iniciar, y el log dice qué proveedor usa; `plataforma`: producción exige `MAIL_PROVIDER` y el despliegue se detiene sin la clave en SSM | Corregido |
 
 ## Ejecuciones de la suite E2E
 
@@ -34,7 +36,9 @@ Cada corrección se hizo en un commit propio, con el id del defecto en el mensaj
 
 Después de la regresión final se agregó la creación de usuarios conectada a Entra ID (RF-06): la suite E2E se volvió a ejecutar en local (43 de 43) y el flujo se probó en AWS, donde apareció DEF-10. Tras corregirlo, el usuario de prueba se creó, recibió la invitación, la aceptó e ingresó como técnico (13/12).
 
-La revisión de la interfaz del 13/12 encontró DEF-11 y DEF-12 y pidió dos mejoras que se aplicaron: calendario mensual de preventivos (angular-calendar) y una pasada de espaciado y estilos. La regresión posterior, con base de datos limpia, pasa 44 de 44 casos automatizados (se agregó el caso DEF-11). Queda como mejora para la evaluación final que un activo tenga un solo sitio obligatorio: hoy el diseño (arquitectura v2.5 y CP-58) permite varios.
+La revisión de la interfaz del 13/12 encontró DEF-11 y DEF-12 y pidió dos mejoras que se aplicaron: calendario mensual de preventivos (angular-calendar) y una pasada de espaciado y estilos. La regresión posterior, con base de datos limpia, pasa 44 de 44 casos automatizados (se agregó el caso DEF-11). Queda como mejora para la evaluación final que un activo tenga un solo sitio obligatorio: hoy el diseño (arquitectura v2.5 y CP-58) permite varios. Después se agregó la versión para teléfono (caso RESP-01).
+
+Una revisión del código del 13/12 dejó 14 observaciones (H01 a H14) para validar. El equipo confirmó y corrigió H02 (DEF-13) y H01 (DEF-14); la regresión posterior, con base de datos limpia, pasa 45 de 45. Las demás observaciones siguen en revisión.
 
 ## Observaciones al Plan de Pruebas (para la v1.2)
 
