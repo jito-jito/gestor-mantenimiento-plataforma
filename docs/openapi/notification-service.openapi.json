@@ -1,0 +1,1208 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "Gestión de Mantenimiento Industrial — notification-service",
+    "version": "2026.12-S8",
+    "description": "Contrato HTTP del servicio. Incluye operaciones de dominio, integración interna y diagnóstico."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3003"
+    }
+  ],
+  "paths": {
+    "/health/live": {
+      "get": {
+        "operationId": "notification_service_health_live",
+        "tags": [
+          "health"
+        ],
+        "summary": "Consultar estado del servicio",
+        "security": [],
+        "x-roles": [],
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "const": "ok"
+                    },
+                    "service": {
+                      "type": "string",
+                      "const": "notification-service"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "service"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de notification-service."
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "operationId": "notification_service_health_ready",
+        "tags": [
+          "health"
+        ],
+        "summary": "Consultar estado del servicio",
+        "security": [],
+        "x-roles": [],
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "const": "ok"
+                    },
+                    "service": {
+                      "type": "string",
+                      "const": "notification-service"
+                    },
+                    "database": {
+                      "type": "string",
+                      "const": "up"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "service"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de notification-service."
+      }
+    },
+    "/internal/v1/notifications": {
+      "post": {
+        "operationId": "notification_service_notifications_receive",
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Registrar solicitud interna de notificación",
+        "security": [
+          {
+            "InternalKey": []
+          }
+        ],
+        "x-roles": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/notification_service_notifications_NoticeRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "status"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "pending",
+                        "sent",
+                        "failed",
+                        "uncertain",
+                        "cancelled"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "200": {
+            "description": "Solicitud previamente registrada; se devuelve la notificación existente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "status"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "pending",
+                        "sent",
+                        "failed",
+                        "uncertain",
+                        "cancelled"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de notification-service."
+      }
+    },
+    "/v1/notifications": {
+      "get": {
+        "operationId": "notification_service_notifications_list",
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Consultar notificaciones",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "sent",
+                "failed",
+                "uncertain",
+                "cancelled"
+              ]
+            }
+          },
+          {
+            "name": "referenceId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items",
+                    "total",
+                    "limit",
+                    "offset"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/notification_service_notifications"
+                      }
+                    },
+                    "total": {
+                      "type": "integer"
+                    },
+                    "limit": {
+                      "type": "integer"
+                    },
+                    "offset": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de notification-service. Roles autorizados: ADMIN."
+      },
+      "post": {
+        "operationId": "notification_service_notifications_create",
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Registrar notificaciones",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/notification_service_notifications_CreateNotificationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/notification_service_notifications"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de notification-service. Roles autorizados: ADMIN."
+      }
+    },
+    "/v1/notifications/{id}": {
+      "get": {
+        "operationId": "notification_service_notifications_get",
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Consultar notificaciones",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationDetail"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de notification-service. Roles autorizados: ADMIN."
+      },
+      "put": {
+        "operationId": "notification_service_notifications_update",
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Actualizar notificaciones",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/notification_service_notifications_UpdateNotificationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/notification_service_notifications"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de notification-service. Roles autorizados: ADMIN."
+      },
+      "delete": {
+        "operationId": "notification_service_notifications_annul",
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Dar de baja notificaciones",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/notification_service_common_ReasonDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Operación completada; sin cuerpo de respuesta.",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de notification-service. Roles autorizados: ADMIN. Baja lógica; conserva historial y exige motivo."
+      }
+    },
+    "/v1/notifications/{id}/resend": {
+      "post": {
+        "operationId": "notification_service_notifications_resend",
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Reenviar notificación",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/notification_service_notifications"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de notification-service. Roles autorizados: ADMIN."
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "notification_service_common_ListQuery": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "includeInactive": {
+            "type": "boolean"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          }
+        }
+      },
+      "notification_service_common_ReasonDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "notification_service_notifications_NoticeRequestDto": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "notification_type": {
+            "type": "string",
+            "enum": [
+              "maintenance.ticket.created_urgent",
+              "maintenance.ticket.assigned",
+              "maintenance.ticket.closure_decided",
+              "maintenance.preventive.due_soon",
+              "maintenance.preventive.overdue"
+            ]
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reference_type": {
+            "type": "string",
+            "enum": [
+              "ticket",
+              "preventive_execution"
+            ]
+          },
+          "reference_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "asset_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "recipient_user_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "recipient_email": {
+            "type": "string",
+            "format": "email"
+          },
+          "recipient_name": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 120
+          },
+          "data": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "request_id",
+          "notification_type",
+          "occurred_at",
+          "reference_type",
+          "reference_id",
+          "recipient_user_id",
+          "recipient_email",
+          "recipient_name",
+          "data"
+        ]
+      },
+      "notification_service_notifications_ListQuery": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "sent",
+              "failed",
+              "uncertain",
+              "cancelled"
+            ]
+          },
+          "referenceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          }
+        }
+      },
+      "notification_service_notifications_CreateNotificationDto": {
+        "type": "object",
+        "properties": {
+          "recipient": {
+            "type": "string",
+            "format": "email"
+          },
+          "recipientName": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 120
+          },
+          "subject": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200
+          },
+          "body": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 5000
+          }
+        },
+        "required": [
+          "recipient",
+          "subject",
+          "body"
+        ]
+      },
+      "notification_service_notifications_UpdateNotificationDto": {
+        "type": "object",
+        "properties": {
+          "recipient": {
+            "type": "string",
+            "format": "email"
+          },
+          "subject": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200
+          },
+          "body": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 5000
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "recipient",
+          "subject",
+          "body",
+          "version"
+        ]
+      },
+      "notification_service_email_deliveries": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "notificationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "attempt": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "sent",
+              "failed",
+              "uncertain"
+            ]
+          },
+          "provider": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "providerMessageId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "finishedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "notificationId",
+          "attempt",
+          "status",
+          "provider",
+          "providerMessageId",
+          "error",
+          "startedAt",
+          "finishedAt"
+        ]
+      },
+      "notification_service_notifications": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "requestId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 100
+          },
+          "referenceType": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "referenceId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "notificationType": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "recipientUserId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "recipientName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 120
+          },
+          "recipient": {
+            "type": "string",
+            "maxLength": 254
+          },
+          "subject": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "body": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "sent",
+              "failed",
+              "uncertain",
+              "cancelled"
+            ]
+          },
+          "attempts": {
+            "type": "integer"
+          },
+          "nextAttemptAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastError": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sentAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "cancellationReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdBy": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "version": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "requestId",
+          "referenceType",
+          "referenceId",
+          "notificationType",
+          "recipientUserId",
+          "recipientName",
+          "recipient",
+          "subject",
+          "body",
+          "status",
+          "attempts",
+          "nextAttemptAt",
+          "lastError",
+          "sentAt",
+          "cancellationReason",
+          "createdBy",
+          "version",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "Problem": {
+        "type": "object",
+        "required": [
+          "type",
+          "title",
+          "status",
+          "instance",
+          "requestId"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "instance": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "NotificationDetail": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/notification_service_notifications"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "deliveries": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/notification_service_email_deliveries"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      },
+      "InternalKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Internal-Key"
+      }
+    }
+  }
+}

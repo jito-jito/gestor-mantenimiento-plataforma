@@ -1,0 +1,5532 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "Gestión de Mantenimiento Industrial — maintenance-service",
+    "version": "2026.12-S8",
+    "description": "Contrato HTTP del servicio. Incluye operaciones de dominio, integración interna y diagnóstico."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3002"
+    }
+  ],
+  "paths": {
+    "/v1/audit/tickets": {
+      "get": {
+        "operationId": "maintenance_service_audit_list",
+        "tags": [
+          "audit"
+        ],
+        "summary": "Consultar incidencias",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN",
+          "AUDITOR"
+        ],
+        "parameters": [
+          {
+            "name": "entity",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "TICKET",
+                "WORK_LOG",
+                "PREVENTIVE",
+                "USER"
+              ]
+            }
+          },
+          {
+            "name": "entityId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AuditEntry"
+                      }
+                    },
+                    "total": {
+                      "type": "integer"
+                    },
+                    "limit": {
+                      "type": "integer"
+                    },
+                    "offset": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "total",
+                    "limit",
+                    "offset"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de maintenance-service. Roles autorizados: ADMIN, AUDITOR. Las reglas del recurso restringen al técnico a incidencias reportadas por él o asignadas a él; las transiciones exigen estado compatible."
+      }
+    },
+    "/health/live": {
+      "get": {
+        "operationId": "maintenance_service_health_live",
+        "tags": [
+          "health"
+        ],
+        "summary": "Consultar estado del servicio",
+        "security": [],
+        "x-roles": [],
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "const": "ok"
+                    },
+                    "service": {
+                      "type": "string",
+                      "const": "maintenance-service"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "service"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de maintenance-service."
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "operationId": "maintenance_service_health_ready",
+        "tags": [
+          "health"
+        ],
+        "summary": "Consultar estado del servicio",
+        "security": [],
+        "x-roles": [],
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "const": "ok"
+                    },
+                    "service": {
+                      "type": "string",
+                      "const": "maintenance-service"
+                    },
+                    "database": {
+                      "type": "string",
+                      "const": "up"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "service"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de maintenance-service."
+      }
+    },
+    "/v1/notice-requests": {
+      "get": {
+        "operationId": "maintenance_service_notices_list",
+        "tags": [
+          "notices"
+        ],
+        "summary": "Consultar solicitudes de aviso",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING",
+                "DELIVERED",
+                "FAILED"
+              ]
+            }
+          },
+          {
+            "name": "referenceId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items",
+                    "total",
+                    "limit",
+                    "offset"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/maintenance_service_notification_requests"
+                      }
+                    },
+                    "total": {
+                      "type": "integer"
+                    },
+                    "limit": {
+                      "type": "integer"
+                    },
+                    "offset": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de maintenance-service. Roles autorizados: ADMIN."
+      }
+    },
+    "/v1/notice-requests/{id}/retry": {
+      "post": {
+        "operationId": "maintenance_service_notices_retry",
+        "tags": [
+          "notices"
+        ],
+        "summary": "Reencolar solicitud de aviso",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "requeued"
+                  ],
+                  "properties": {
+                    "requeued": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de maintenance-service. Roles autorizados: ADMIN."
+      }
+    },
+    "/v1/preventive-plans": {
+      "get": {
+        "operationId": "maintenance_service_preventive_listPlans",
+        "tags": [
+          "preventive"
+        ],
+        "summary": "Consultar planes preventivos",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN",
+          "TECHNICIAN",
+          "AUDITOR"
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "includeInactive",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/maintenance_service_preventive_plans"
+                      }
+                    },
+                    "total": {
+                      "type": "integer"
+                    },
+                    "limit": {
+                      "type": "integer"
+                    },
+                    "offset": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "total",
+                    "limit",
+                    "offset"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de maintenance-service. Roles autorizados: ADMIN, TECHNICIAN, AUDITOR."
+      },
+      "post": {
+        "operationId": "maintenance_service_preventive_createPlan",
+        "tags": [
+          "preventive"
+        ],
+        "summary": "Registrar planes preventivos",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/maintenance_service_preventive_CreatePlanDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/maintenance_service_preventive_plans"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de maintenance-service. Roles autorizados: ADMIN."
+      }
+    },
+    "/v1/preventive-plans/{id}": {
+      "get": {
+        "operationId": "maintenance_service_preventive_getPlan",
+        "tags": [
+          "preventive"
+        ],
+        "summary": "Consultar planes preventivos",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN",
+          "TECHNICIAN",
+          "AUDITOR"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/maintenance_service_preventive_plans"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de maintenance-service. Roles autorizados: ADMIN, TECHNICIAN, AUDITOR."
+      },
+      "put": {
+        "operationId": "maintenance_service_preventive_updatePlan",
+        "tags": [
+          "preventive"
+        ],
+        "summary": "Actualizar planes preventivos",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/maintenance_service_preventive_UpdatePlanDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/maintenance_service_preventive_plans"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de maintenance-service. Roles autorizados: ADMIN."
+      },
+      "delete": {
+        "operationId": "maintenance_service_preventive_deactivatePlan",
+        "tags": [
+          "preventive"
+        ],
+        "summary": "Dar de baja planes preventivos",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/maintenance_service_common_ReasonDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Operación completada; sin cuerpo de respuesta.",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de maintenance-service. Roles autorizados: ADMIN. Baja lógica; conserva historial y exige motivo."
+      }
+    },
+    "/v1/preventive-executions": {
+      "get": {
+        "operationId": "maintenance_service_preventive_listExecutions",
+        "tags": [
+          "preventive"
+        ],
+        "summary": "Consultar ejecuciones preventivas",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN",
+          "TECHNICIAN",
+          "AUDITOR"
+        ],
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "planId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PLANNED",
+                "IN_PROGRESS",
+                "DONE",
+                "OVERDUE",
+                "CANCELLED"
+              ]
+            }
+          },
+          {
+            "name": "mine",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Execution"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de maintenance-service. Roles autorizados: ADMIN, TECHNICIAN, AUDITOR."
+      }
+    },
+    "/v1/preventive-executions/{id}": {
+      "get": {
+        "operationId": "maintenance_service_preventive_getExecution",
+        "tags": [
+          "preventive"
+        ],
+        "summary": "Consultar ejecuciones preventivas",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN",
+          "TECHNICIAN",
+          "AUDITOR"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Execution"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de maintenance-service. Roles autorizados: ADMIN, TECHNICIAN, AUDITOR."
+      },
+      "put": {
+        "operationId": "maintenance_service_preventive_updateExecution",
+        "tags": [
+          "preventive"
+        ],
+        "summary": "Actualizar ejecuciones preventivas",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN",
+          "TECHNICIAN"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/maintenance_service_preventive_UpdateExecutionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Execution"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de maintenance-service. Roles autorizados: ADMIN, TECHNICIAN."
+      }
+    },
+    "/v1/reports/summary": {
+      "get": {
+        "operationId": "maintenance_service_reports_summary",
+        "tags": [
+          "reports"
+        ],
+        "summary": "Consultar indicadores de mantenimiento",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN",
+          "AUDITOR"
+        ],
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Summary"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de maintenance-service. Roles autorizados: ADMIN, AUDITOR."
+      }
+    },
+    "/v1/reports": {
+      "get": {
+        "operationId": "maintenance_service_reports_list",
+        "tags": [
+          "reports"
+        ],
+        "summary": "Consultar reportes",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN",
+          "AUDITOR"
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "includeInactive",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items",
+                    "total",
+                    "limit",
+                    "offset"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/maintenance_service_report_definitions"
+                      }
+                    },
+                    "total": {
+                      "type": "integer"
+                    },
+                    "limit": {
+                      "type": "integer"
+                    },
+                    "offset": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de maintenance-service. Roles autorizados: ADMIN, AUDITOR."
+      },
+      "post": {
+        "operationId": "maintenance_service_reports_create",
+        "tags": [
+          "reports"
+        ],
+        "summary": "Registrar reportes",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN",
+          "AUDITOR"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/maintenance_service_reports_CreateReportDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/maintenance_service_report_definitions"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de maintenance-service. Roles autorizados: ADMIN, AUDITOR."
+      }
+    },
+    "/v1/reports/{id}": {
+      "get": {
+        "operationId": "maintenance_service_reports_get",
+        "tags": [
+          "reports"
+        ],
+        "summary": "Consultar reportes",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN",
+          "AUDITOR"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/maintenance_service_report_definitions"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de maintenance-service. Roles autorizados: ADMIN, AUDITOR."
+      },
+      "put": {
+        "operationId": "maintenance_service_reports_update",
+        "tags": [
+          "reports"
+        ],
+        "summary": "Actualizar reportes",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN",
+          "AUDITOR"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/maintenance_service_reports_UpdateReportDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/maintenance_service_report_definitions"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de maintenance-service. Roles autorizados: ADMIN, AUDITOR. AUDITOR modifica únicamente reportes propios; ADMIN administra todos."
+      },
+      "delete": {
+        "operationId": "maintenance_service_reports_deactivate",
+        "tags": [
+          "reports"
+        ],
+        "summary": "Dar de baja reportes",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN",
+          "AUDITOR"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/maintenance_service_common_ReasonDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Operación completada; sin cuerpo de respuesta.",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de maintenance-service. Roles autorizados: ADMIN, AUDITOR. AUDITOR modifica únicamente reportes propios; ADMIN administra todos. Baja lógica; conserva historial y exige motivo."
+      }
+    },
+    "/v1/reports/{id}/results": {
+      "get": {
+        "operationId": "maintenance_service_reports_results",
+        "tags": [
+          "reports"
+        ],
+        "summary": "Ejecutar reporte guardado",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN",
+          "AUDITOR"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportResults"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de maintenance-service. Roles autorizados: ADMIN, AUDITOR."
+      }
+    },
+    "/v1/tickets": {
+      "get": {
+        "operationId": "maintenance_service_tickets_list",
+        "tags": [
+          "tickets"
+        ],
+        "summary": "Consultar incidencias",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN",
+          "TECHNICIAN",
+          "AUDITOR"
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "includeInactive",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "OPEN",
+                "ASSIGNED",
+                "IN_PROGRESS",
+                "PENDING_APPROVAL",
+                "CLOSED",
+                "CANCELLED"
+              ]
+            }
+          },
+          {
+            "name": "priority",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "NORMAL",
+                "URGENT",
+                "EMERGENCY"
+              ]
+            }
+          },
+          {
+            "name": "assetId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "mine",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Ticket"
+                      }
+                    },
+                    "total": {
+                      "type": "integer"
+                    },
+                    "limit": {
+                      "type": "integer"
+                    },
+                    "offset": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "total",
+                    "limit",
+                    "offset"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de maintenance-service. Roles autorizados: ADMIN, TECHNICIAN, AUDITOR. Las reglas del recurso restringen al técnico a incidencias reportadas por él o asignadas a él; las transiciones exigen estado compatible."
+      },
+      "post": {
+        "operationId": "maintenance_service_tickets_create",
+        "tags": [
+          "tickets"
+        ],
+        "summary": "Registrar incidencias",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN",
+          "TECHNICIAN"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/maintenance_service_tickets_CreateTicketDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ticket"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de maintenance-service. Roles autorizados: ADMIN, TECHNICIAN. Las reglas del recurso restringen al técnico a incidencias reportadas por él o asignadas a él; las transiciones exigen estado compatible."
+      }
+    },
+    "/v1/tickets/{id}": {
+      "get": {
+        "operationId": "maintenance_service_tickets_get",
+        "tags": [
+          "tickets"
+        ],
+        "summary": "Consultar incidencias",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN",
+          "TECHNICIAN",
+          "AUDITOR"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ticket"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de maintenance-service. Roles autorizados: ADMIN, TECHNICIAN, AUDITOR. Las reglas del recurso restringen al técnico a incidencias reportadas por él o asignadas a él; las transiciones exigen estado compatible."
+      },
+      "put": {
+        "operationId": "maintenance_service_tickets_update",
+        "tags": [
+          "tickets"
+        ],
+        "summary": "Actualizar incidencias",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/maintenance_service_tickets_UpdateTicketDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ticket"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de maintenance-service. Roles autorizados: ADMIN. Las reglas del recurso restringen al técnico a incidencias reportadas por él o asignadas a él; las transiciones exigen estado compatible."
+      },
+      "delete": {
+        "operationId": "maintenance_service_tickets_cancel",
+        "tags": [
+          "tickets"
+        ],
+        "summary": "Dar de baja incidencias",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/maintenance_service_common_ReasonDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Operación completada; sin cuerpo de respuesta.",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de maintenance-service. Roles autorizados: ADMIN. Las reglas del recurso restringen al técnico a incidencias reportadas por él o asignadas a él; las transiciones exigen estado compatible. Baja lógica; conserva historial y exige motivo."
+      }
+    },
+    "/v1/tickets/{id}/history": {
+      "get": {
+        "operationId": "maintenance_service_tickets_history",
+        "tags": [
+          "tickets"
+        ],
+        "summary": "Consultar historial",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN",
+          "TECHNICIAN",
+          "AUDITOR"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketHistory"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de maintenance-service. Roles autorizados: ADMIN, TECHNICIAN, AUDITOR. Las reglas del recurso restringen al técnico a incidencias reportadas por él o asignadas a él; las transiciones exigen estado compatible."
+      }
+    },
+    "/v1/tickets/{id}/assign": {
+      "post": {
+        "operationId": "maintenance_service_tickets_assign",
+        "tags": [
+          "tickets"
+        ],
+        "summary": "Asignar técnico a incidencia",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/maintenance_service_tickets_AssignTicketDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ticket"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de maintenance-service. Roles autorizados: ADMIN. Las reglas del recurso restringen al técnico a incidencias reportadas por él o asignadas a él; las transiciones exigen estado compatible."
+      }
+    },
+    "/v1/tickets/{id}/start": {
+      "post": {
+        "operationId": "maintenance_service_tickets_start",
+        "tags": [
+          "tickets"
+        ],
+        "summary": "Iniciar atención de incidencia",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "TECHNICIAN"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/maintenance_service_tickets_VersionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ticket"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de maintenance-service. Roles autorizados: TECHNICIAN. Las reglas del recurso restringen al técnico a incidencias reportadas por él o asignadas a él; las transiciones exigen estado compatible."
+      }
+    },
+    "/v1/tickets/{id}/submit": {
+      "post": {
+        "operationId": "maintenance_service_tickets_submit",
+        "tags": [
+          "tickets"
+        ],
+        "summary": "Solicitar aprobación de cierre",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "TECHNICIAN"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/maintenance_service_tickets_SubmitTicketDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ticket"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de maintenance-service. Roles autorizados: TECHNICIAN. Las reglas del recurso restringen al técnico a incidencias reportadas por él o asignadas a él; las transiciones exigen estado compatible."
+      }
+    },
+    "/v1/tickets/{id}/approve": {
+      "post": {
+        "operationId": "maintenance_service_tickets_approve",
+        "tags": [
+          "tickets"
+        ],
+        "summary": "Resolver solicitud de cierre",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/maintenance_service_tickets_ApproveTicketDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ticket"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de maintenance-service. Roles autorizados: ADMIN. Las reglas del recurso restringen al técnico a incidencias reportadas por él o asignadas a él; las transiciones exigen estado compatible."
+      }
+    },
+    "/v1/tickets/{id}/notifications/resend": {
+      "post": {
+        "operationId": "maintenance_service_tickets_resend",
+        "tags": [
+          "tickets"
+        ],
+        "summary": "Reenviar avisos de la incidencia",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "requeued": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "requeued"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de maintenance-service. Roles autorizados: ADMIN. Las reglas del recurso restringen al técnico a incidencias reportadas por él o asignadas a él; las transiciones exigen estado compatible."
+      }
+    },
+    "/v1/users/me": {
+      "get": {
+        "operationId": "maintenance_service_users_me",
+        "tags": [
+          "users"
+        ],
+        "summary": "Consultar usuarios",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN",
+          "TECHNICIAN",
+          "AUDITOR"
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/maintenance_service_users"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de maintenance-service. Roles autorizados: ADMIN, TECHNICIAN, AUDITOR."
+      }
+    },
+    "/v1/users": {
+      "get": {
+        "operationId": "maintenance_service_users_list",
+        "tags": [
+          "users"
+        ],
+        "summary": "Consultar usuarios",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN",
+          "AUDITOR"
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "includeInactive",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "role",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ADMIN",
+                "TECHNICIAN",
+                "AUDITOR"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/maintenance_service_users"
+                      }
+                    },
+                    "total": {
+                      "type": "integer"
+                    },
+                    "limit": {
+                      "type": "integer"
+                    },
+                    "offset": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "total",
+                    "limit",
+                    "offset"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de maintenance-service. Roles autorizados: ADMIN, AUDITOR."
+      },
+      "post": {
+        "operationId": "maintenance_service_users_create",
+        "tags": [
+          "users"
+        ],
+        "summary": "Registrar usuarios",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/maintenance_service_users_CreateUserDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserCreated"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de maintenance-service. Roles autorizados: ADMIN."
+      }
+    },
+    "/v1/users/{id}": {
+      "get": {
+        "operationId": "maintenance_service_users_get",
+        "tags": [
+          "users"
+        ],
+        "summary": "Consultar usuarios",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN",
+          "AUDITOR"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/maintenance_service_users"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de maintenance-service. Roles autorizados: ADMIN, AUDITOR."
+      },
+      "put": {
+        "operationId": "maintenance_service_users_update",
+        "tags": [
+          "users"
+        ],
+        "summary": "Actualizar usuarios",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/maintenance_service_users_UpdateUserDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/maintenance_service_users"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de maintenance-service. Roles autorizados: ADMIN."
+      },
+      "delete": {
+        "operationId": "maintenance_service_users_deactivate",
+        "tags": [
+          "users"
+        ],
+        "summary": "Dar de baja usuarios",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/maintenance_service_common_ReasonDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Operación completada; sin cuerpo de respuesta.",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de maintenance-service. Roles autorizados: ADMIN. Baja lógica; conserva historial y exige motivo."
+      }
+    },
+    "/v1/work-logs": {
+      "get": {
+        "operationId": "maintenance_service_work_logs_list",
+        "tags": [
+          "work-logs"
+        ],
+        "summary": "Consultar bitácoras",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN",
+          "TECHNICIAN",
+          "AUDITOR"
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "includeInactive",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "ticketId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "executionId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "assetId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "mine",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/WorkLog"
+                      }
+                    },
+                    "total": {
+                      "type": "integer"
+                    },
+                    "limit": {
+                      "type": "integer"
+                    },
+                    "offset": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "total",
+                    "limit",
+                    "offset"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de maintenance-service. Roles autorizados: ADMIN, TECHNICIAN, AUDITOR."
+      },
+      "post": {
+        "operationId": "maintenance_service_work_logs_create",
+        "tags": [
+          "work-logs"
+        ],
+        "summary": "Registrar bitácoras",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN",
+          "TECHNICIAN"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/maintenance_service_work_logs_CreateWorkLogDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkLog"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de maintenance-service. Roles autorizados: ADMIN, TECHNICIAN."
+      }
+    },
+    "/v1/work-logs/{id}": {
+      "get": {
+        "operationId": "maintenance_service_work_logs_get",
+        "tags": [
+          "work-logs"
+        ],
+        "summary": "Consultar bitácoras",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN",
+          "TECHNICIAN",
+          "AUDITOR"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkLog"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de maintenance-service. Roles autorizados: ADMIN, TECHNICIAN, AUDITOR."
+      },
+      "put": {
+        "operationId": "maintenance_service_work_logs_update",
+        "tags": [
+          "work-logs"
+        ],
+        "summary": "Actualizar bitácoras",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN",
+          "TECHNICIAN"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/maintenance_service_work_logs_UpdateWorkLogDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkLog"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de maintenance-service. Roles autorizados: ADMIN, TECHNICIAN."
+      },
+      "delete": {
+        "operationId": "maintenance_service_work_logs_deactivate",
+        "tags": [
+          "work-logs"
+        ],
+        "summary": "Dar de baja bitácoras",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN",
+          "TECHNICIAN"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/maintenance_service_common_ReasonDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Operación completada; sin cuerpo de respuesta.",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de maintenance-service. Roles autorizados: ADMIN, TECHNICIAN. Baja lógica; conserva historial y exige motivo."
+      }
+    },
+    "/v1/work-logs/{id}/revisions": {
+      "get": {
+        "operationId": "maintenance_service_work_logs_revisions",
+        "tags": [
+          "work-logs"
+        ],
+        "summary": "Consultar revisiones de bitácora",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN",
+          "TECHNICIAN",
+          "AUDITOR"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/maintenance_service_work_log_revisions"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de maintenance-service. Roles autorizados: ADMIN, TECHNICIAN, AUDITOR."
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "maintenance_service_audit_AuditQuery": {
+        "type": "object",
+        "properties": {
+          "entity": {
+            "type": "string",
+            "enum": [
+              "TICKET",
+              "WORK_LOG",
+              "PREVENTIVE",
+              "USER"
+            ]
+          },
+          "entityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          }
+        }
+      },
+      "maintenance_service_common_ListQuery": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "includeInactive": {
+            "type": "boolean"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          }
+        }
+      },
+      "maintenance_service_common_ReasonDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "maintenance_service_notices_ListNoticeRequestsQuery": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "DELIVERED",
+              "FAILED"
+            ]
+          },
+          "referenceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          }
+        }
+      },
+      "maintenance_service_preventive_CreatePlanDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 150
+          },
+          "description": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 2000
+          },
+          "assetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "frequencyDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 366
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "assignedTechnicianId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "name",
+          "assetId",
+          "frequencyDays",
+          "startDate",
+          "assignedTechnicianId"
+        ]
+      },
+      "maintenance_service_preventive_UpdatePlanDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 150
+          },
+          "description": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 2000
+          },
+          "frequencyDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 366
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "assignedTechnicianId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "name",
+          "frequencyDays",
+          "startDate",
+          "assignedTechnicianId",
+          "version"
+        ]
+      },
+      "maintenance_service_preventive_ListExecutionsQuery": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "planId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PLANNED",
+              "IN_PROGRESS",
+              "DONE",
+              "OVERDUE",
+              "CANCELLED"
+            ]
+          },
+          "mine": {
+            "type": "boolean"
+          }
+        }
+      },
+      "maintenance_service_preventive_UpdateExecutionDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "IN_PROGRESS",
+              "DONE",
+              "CANCELLED"
+            ]
+          },
+          "notes": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 2000
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "status",
+          "version"
+        ]
+      },
+      "maintenance_service_reports_ReportParams": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "NORMAL",
+              "URGENT",
+              "EMERGENCY"
+            ]
+          },
+          "top": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          }
+        }
+      },
+      "maintenance_service_reports_CreateReportDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 150
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "FAILURES_BY_ASSET",
+              "AVG_RESPONSE_TIME",
+              "AVG_REPAIR_TIME",
+              "TICKETS_BY_STATUS",
+              "PREVENTIVE_COMPLIANCE"
+            ]
+          },
+          "params": {
+            "$ref": "#/components/schemas/maintenance_service_reports_ReportParams"
+          }
+        },
+        "required": [
+          "name",
+          "type"
+        ]
+      },
+      "maintenance_service_reports_UpdateReportDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 150
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "FAILURES_BY_ASSET",
+              "AVG_RESPONSE_TIME",
+              "AVG_REPAIR_TIME",
+              "TICKETS_BY_STATUS",
+              "PREVENTIVE_COMPLIANCE"
+            ]
+          },
+          "params": {
+            "$ref": "#/components/schemas/maintenance_service_reports_ReportParams"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "name",
+          "type",
+          "version"
+        ]
+      },
+      "maintenance_service_reports_RangeQuery": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "maintenance_service_tickets_CreateTicketDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 150
+          },
+          "description": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 4000
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "NORMAL",
+              "URGENT",
+              "EMERGENCY"
+            ]
+          },
+          "assetId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "title",
+          "description",
+          "priority",
+          "assetId"
+        ]
+      },
+      "maintenance_service_tickets_UpdateTicketDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 150
+          },
+          "description": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 4000
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "NORMAL",
+              "URGENT",
+              "EMERGENCY"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "title",
+          "description",
+          "priority",
+          "version"
+        ]
+      },
+      "maintenance_service_tickets_VersionDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "version"
+        ]
+      },
+      "maintenance_service_tickets_AssignTicketDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "technicianId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "version",
+          "technicianId"
+        ]
+      },
+      "maintenance_service_tickets_SubmitTicketDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "note": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "version"
+        ]
+      },
+      "maintenance_service_tickets_ApproveTicketDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "APPROVE",
+              "REJECT"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "version",
+          "decision"
+        ]
+      },
+      "maintenance_service_tickets_ListTicketsQuery": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "includeInactive": {
+            "type": "boolean"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "ASSIGNED",
+              "IN_PROGRESS",
+              "PENDING_APPROVAL",
+              "CLOSED",
+              "CANCELLED"
+            ]
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "NORMAL",
+              "URGENT",
+              "EMERGENCY"
+            ]
+          },
+          "assetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "mine": {
+            "type": "boolean"
+          }
+        }
+      },
+      "maintenance_service_users_CreateUserDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "minLength": 3,
+            "maxLength": 254
+          },
+          "displayName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "ADMIN",
+              "TECHNICIAN",
+              "AUDITOR"
+            ]
+          }
+        },
+        "required": [
+          "email",
+          "displayName",
+          "role"
+        ]
+      },
+      "maintenance_service_users_UpdateUserDto": {
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "ADMIN",
+              "TECHNICIAN",
+              "AUDITOR"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "displayName",
+          "role",
+          "version"
+        ]
+      },
+      "maintenance_service_users_ListUsersQuery": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "includeInactive": {
+            "type": "boolean"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "ADMIN",
+              "TECHNICIAN",
+              "AUDITOR"
+            ]
+          }
+        }
+      },
+      "maintenance_service_work_logs_CreateWorkLogDto": {
+        "type": "object",
+        "properties": {
+          "ticketId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "executionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "assetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 4000
+          },
+          "minutesSpent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          }
+        },
+        "required": [
+          "description"
+        ]
+      },
+      "maintenance_service_work_logs_UpdateWorkLogDto": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 4000
+          },
+          "minutesSpent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "description",
+          "version"
+        ]
+      },
+      "maintenance_service_work_logs_ListWorkLogsQuery": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "includeInactive": {
+            "type": "boolean"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          },
+          "ticketId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "executionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "assetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "mine": {
+            "type": "boolean"
+          }
+        }
+      },
+      "maintenance_service_notification_requests": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "requestKey": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "notificationType": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "referenceType": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "referenceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "recipientUserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "payload": {},
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "DELIVERED",
+              "FAILED"
+            ]
+          },
+          "attempts": {
+            "type": "integer"
+          },
+          "nextAttemptAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastError": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "deliveredAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "requestKey",
+          "notificationType",
+          "referenceType",
+          "referenceId",
+          "recipientUserId",
+          "payload",
+          "status",
+          "attempts",
+          "nextAttemptAt",
+          "lastError",
+          "createdAt",
+          "deliveredAt"
+        ]
+      },
+      "maintenance_service_preventive_executions": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "planId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "scheduledFor": {
+            "type": "string",
+            "format": "date"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PLANNED",
+              "IN_PROGRESS",
+              "DONE",
+              "CANCELLED"
+            ]
+          },
+          "technicianId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "completedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "version": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "planId",
+          "scheduledFor",
+          "status",
+          "technicianId",
+          "startedAt",
+          "completedAt",
+          "notes",
+          "version",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "maintenance_service_preventive_history": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "planId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "executionId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "action": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "changeData": {},
+          "actorId": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "requestId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 100
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "planId",
+          "executionId",
+          "action",
+          "changeData",
+          "actorId",
+          "requestId",
+          "occurredAt"
+        ]
+      },
+      "maintenance_service_preventive_plans": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "assetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "assetCode": {
+            "type": "string",
+            "maxLength": 30
+          },
+          "assetName": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "frequencyDays": {
+            "type": "integer"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "assignedTechnicianId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "cancellationReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "version": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "assetId",
+          "assetCode",
+          "assetName",
+          "frequencyDays",
+          "startDate",
+          "assignedTechnicianId",
+          "isActive",
+          "cancellationReason",
+          "version",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "maintenance_service_report_definitions": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "FAILURES_BY_ASSET",
+              "AVG_RESPONSE_TIME",
+              "AVG_REPAIR_TIME",
+              "TICKETS_BY_STATUS",
+              "PREVENTIVE_COMPLIANCE"
+            ]
+          },
+          "params": {},
+          "ownerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "deactivationReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "version": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "type",
+          "params",
+          "ownerId",
+          "isActive",
+          "deactivationReason",
+          "version",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "maintenance_service_ticket_approvals": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ticketId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "APPROVED",
+              "REJECTED"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "decidedById": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "decidedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "ticketId",
+          "decision",
+          "reason",
+          "decidedById",
+          "decidedAt"
+        ]
+      },
+      "maintenance_service_ticket_history": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ticketId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "action": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "fromStatus": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "OPEN",
+              "ASSIGNED",
+              "IN_PROGRESS",
+              "PENDING_APPROVAL",
+              "CLOSED",
+              "CANCELLED"
+            ]
+          },
+          "toStatus": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "OPEN",
+              "ASSIGNED",
+              "IN_PROGRESS",
+              "PENDING_APPROVAL",
+              "CLOSED",
+              "CANCELLED"
+            ]
+          },
+          "changeData": {},
+          "actorId": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "requestId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 100
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "ticketId",
+          "action",
+          "fromStatus",
+          "toStatus",
+          "changeData",
+          "actorId",
+          "requestId",
+          "occurredAt"
+        ]
+      },
+      "maintenance_service_tickets": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "description": {
+            "type": "string"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "NORMAL",
+              "URGENT",
+              "EMERGENCY"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "ASSIGNED",
+              "IN_PROGRESS",
+              "PENDING_APPROVAL",
+              "CLOSED",
+              "CANCELLED"
+            ]
+          },
+          "assetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "assetCode": {
+            "type": "string",
+            "maxLength": 30
+          },
+          "assetName": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "reportedById": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "assignedTechnicianId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "startedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "resolvedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "cancellationReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "version": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "title",
+          "description",
+          "priority",
+          "status",
+          "assetId",
+          "assetCode",
+          "assetName",
+          "reportedById",
+          "assignedTechnicianId",
+          "startedAt",
+          "resolvedAt",
+          "cancellationReason",
+          "version",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "maintenance_service_user_history": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "operation": {
+            "type": "string",
+            "enum": [
+              "CREATE",
+              "UPDATE",
+              "DEACTIVATE"
+            ]
+          },
+          "changeData": {},
+          "actorId": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "requestId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 100
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "operation",
+          "changeData",
+          "actorId",
+          "requestId",
+          "occurredAt"
+        ]
+      },
+      "maintenance_service_users": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "entraOid": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 64
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 254
+          },
+          "displayName": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "ADMIN",
+              "TECHNICIAN",
+              "AUDITOR"
+            ]
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "deactivationReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "version": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "entraOid",
+          "email",
+          "displayName",
+          "role",
+          "isActive",
+          "deactivationReason",
+          "version",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "maintenance_service_work_log_revisions": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "workLogId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "operation": {
+            "type": "string",
+            "enum": [
+              "CREATE",
+              "UPDATE",
+              "DEACTIVATE"
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "minutesSpent": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "changeData": {},
+          "actorId": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "requestId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 100
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "workLogId",
+          "revision",
+          "operation",
+          "description",
+          "minutesSpent",
+          "changeData",
+          "actorId",
+          "requestId",
+          "occurredAt"
+        ]
+      },
+      "maintenance_service_work_logs": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "assetId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "ticketId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "executionId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "authorId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": {
+            "type": "string"
+          },
+          "minutesSpent": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "deactivationReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "version": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "assetId",
+          "ticketId",
+          "executionId",
+          "authorId",
+          "description",
+          "minutesSpent",
+          "isActive",
+          "deactivationReason",
+          "version",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "Problem": {
+        "type": "object",
+        "required": [
+          "type",
+          "title",
+          "status",
+          "instance",
+          "requestId"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "instance": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "Ticket": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/maintenance_service_tickets"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "reportedByName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "assignedTechnicianName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "WorkLog": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/maintenance_service_work_logs"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "authorName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "Execution": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "planId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "scheduledFor": {
+            "type": "string",
+            "format": "date"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PLANNED",
+              "IN_PROGRESS",
+              "DONE",
+              "CANCELLED",
+              "OVERDUE"
+            ]
+          },
+          "technicianId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "completedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "version": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "planName": {
+            "type": "string"
+          },
+          "assetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "assetCode": {
+            "type": "string"
+          },
+          "assetName": {
+            "type": "string"
+          },
+          "technicianName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "planId",
+          "scheduledFor",
+          "status",
+          "technicianId",
+          "startedAt",
+          "completedAt",
+          "notes",
+          "version",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "UserCreated": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/maintenance_service_users"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "directory": {
+                "type": "string",
+                "enum": [
+                  "invited",
+                  "existing",
+                  "disabled"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "TicketHistory": {
+        "type": "object",
+        "properties": {
+          "history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/maintenance_service_ticket_history"
+            }
+          },
+          "approvals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/maintenance_service_ticket_approvals"
+            }
+          }
+        },
+        "required": [
+          "history",
+          "approvals"
+        ]
+      },
+      "AuditEntry": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "entity": {
+            "type": "string",
+            "enum": [
+              "TICKET",
+              "WORK_LOG",
+              "PREVENTIVE",
+              "USER"
+            ]
+          },
+          "entityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "action": {
+            "type": "string"
+          },
+          "changeData": {},
+          "actorId": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "entity",
+          "entityId",
+          "action",
+          "changeData",
+          "actorId",
+          "requestId",
+          "occurredAt"
+        ]
+      },
+      "ReportResult": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "FAILURES_BY_ASSET",
+              "AVG_RESPONSE_TIME",
+              "AVG_REPAIR_TIME",
+              "TICKETS_BY_STATUS",
+              "PREVENTIVE_COMPLIANCE"
+            ]
+          },
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {
+                "type": [
+                  "string",
+                  "number",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "required": [
+          "type",
+          "from",
+          "to",
+          "generatedAt",
+          "rows"
+        ]
+      },
+      "ReportResults": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ReportResult"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "report": {
+                "$ref": "#/components/schemas/maintenance_service_report_definitions"
+              }
+            }
+          }
+        ]
+      },
+      "Summary": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "ticketsByStatus": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string"
+                },
+                "tickets": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "failuresByAsset": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "assetId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "assetCode": {
+                  "type": "string"
+                },
+                "assetName": {
+                  "type": "string"
+                },
+                "failures": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "avgResponseMinutes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "priority": {
+                  "type": "string",
+                  "enum": [
+                    "NORMAL",
+                    "URGENT",
+                    "EMERGENCY"
+                  ]
+                },
+                "tickets": {
+                  "type": "integer"
+                },
+                "avgMinutes": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              }
+            }
+          },
+          "avgRepairMinutes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "priority": {
+                  "type": "string",
+                  "enum": [
+                    "NORMAL",
+                    "URGENT",
+                    "EMERGENCY"
+                  ]
+                },
+                "tickets": {
+                  "type": "integer"
+                },
+                "avgMinutes": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              }
+            }
+          },
+          "preventiveCompliance": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "scheduled": {
+                    "type": "integer"
+                  },
+                  "done": {
+                    "type": "integer"
+                  },
+                  "doneOnTime": {
+                    "type": "integer"
+                  },
+                  "overdue": {
+                    "type": "integer"
+                  },
+                  "compliancePercent": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "ticketsByStatus",
+          "failuresByAsset",
+          "avgResponseMinutes",
+          "avgRepairMinutes",
+          "preventiveCompliance"
+        ]
+      }
+    },
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      },
+      "InternalKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Internal-Key"
+      }
+    }
+  }
+}

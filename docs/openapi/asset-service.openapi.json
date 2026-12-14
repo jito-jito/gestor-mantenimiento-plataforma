@@ -1,0 +1,3314 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "Gestión de Mantenimiento Industrial — asset-service",
+    "version": "2026.12-S8",
+    "description": "Contrato HTTP del servicio. Incluye operaciones de dominio, integración interna y diagnóstico."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3001"
+    }
+  ],
+  "paths": {
+    "/v1/assets": {
+      "get": {
+        "operationId": "asset_service_assets_list",
+        "tags": [
+          "assets"
+        ],
+        "summary": "Consultar activos",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN",
+          "TECHNICIAN",
+          "AUDITOR"
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "includeInactive",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "OPERATIONAL",
+                "UNDER_MAINTENANCE",
+                "OUT_OF_SERVICE"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items",
+                    "total",
+                    "limit",
+                    "offset"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/asset_service_assets"
+                      }
+                    },
+                    "total": {
+                      "type": "integer"
+                    },
+                    "limit": {
+                      "type": "integer"
+                    },
+                    "offset": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de asset-service. Roles autorizados: ADMIN, TECHNICIAN, AUDITOR."
+      },
+      "post": {
+        "operationId": "asset_service_assets_create",
+        "tags": [
+          "assets"
+        ],
+        "summary": "Registrar activos",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/asset_service_assets_CreateAssetDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/asset_service_assets"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de asset-service. Roles autorizados: ADMIN."
+      }
+    },
+    "/v1/assets/{id}": {
+      "get": {
+        "operationId": "asset_service_assets_get",
+        "tags": [
+          "assets"
+        ],
+        "summary": "Consultar activos",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN",
+          "TECHNICIAN",
+          "AUDITOR"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/asset_service_assets"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de asset-service. Roles autorizados: ADMIN, TECHNICIAN, AUDITOR."
+      },
+      "put": {
+        "operationId": "asset_service_assets_update",
+        "tags": [
+          "assets"
+        ],
+        "summary": "Actualizar activos",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/asset_service_assets_UpdateAssetDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/asset_service_assets"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de asset-service. Roles autorizados: ADMIN."
+      },
+      "delete": {
+        "operationId": "asset_service_assets_deactivate",
+        "tags": [
+          "assets"
+        ],
+        "summary": "Dar de baja activos",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/asset_service_assets_DeactivateAssetDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Operación completada; sin cuerpo de respuesta.",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de asset-service. Roles autorizados: ADMIN. Baja lógica; conserva historial y exige motivo."
+      }
+    },
+    "/v1/assets/{id}/history": {
+      "get": {
+        "operationId": "asset_service_assets_history",
+        "tags": [
+          "assets"
+        ],
+        "summary": "Consultar historial",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN",
+          "AUDITOR"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/asset_service_asset_history"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de asset-service. Roles autorizados: ADMIN, AUDITOR."
+      }
+    },
+    "/v1/audit/assets": {
+      "get": {
+        "operationId": "asset_service_audit_list",
+        "tags": [
+          "audit"
+        ],
+        "summary": "Consultar activos",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN",
+          "AUDITOR"
+        ],
+        "parameters": [
+          {
+            "name": "entity",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ASSET"
+              ]
+            }
+          },
+          {
+            "name": "entityId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AssetAuditEntry"
+                      }
+                    },
+                    "total": {
+                      "type": "integer"
+                    },
+                    "limit": {
+                      "type": "integer"
+                    },
+                    "offset": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "total",
+                    "limit",
+                    "offset"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de asset-service. Roles autorizados: ADMIN, AUDITOR."
+      }
+    },
+    "/v1/assets/{assetId}/documents": {
+      "get": {
+        "operationId": "asset_service_documents_list",
+        "tags": [
+          "documents"
+        ],
+        "summary": "Consultar activos",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN",
+          "TECHNICIAN",
+          "AUDITOR"
+        ],
+        "parameters": [
+          {
+            "name": "assetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "includeInactive",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Document"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de asset-service. Roles autorizados: ADMIN, TECHNICIAN, AUDITOR."
+      },
+      "post": {
+        "operationId": "asset_service_documents_upload",
+        "tags": [
+          "documents"
+        ],
+        "summary": "Registrar activos",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "parameters": [
+          {
+            "name": "assetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 150
+                  },
+                  "file": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "PDF, PNG, JPG, TXT, DOCX o XLSX. Máximo 8.388.608 bytes."
+                  }
+                },
+                "required": [
+                  "title",
+                  "file"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Document"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de asset-service. Roles autorizados: ADMIN. La extensión, MIME y firma del archivo deben ser compatibles; límite de 8 MiB."
+      }
+    },
+    "/v1/assets/{assetId}/documents/{docId}": {
+      "get": {
+        "operationId": "asset_service_documents_get",
+        "tags": [
+          "documents"
+        ],
+        "summary": "Consultar activos",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN",
+          "TECHNICIAN",
+          "AUDITOR"
+        ],
+        "parameters": [
+          {
+            "name": "assetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "docId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Document"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de asset-service. Roles autorizados: ADMIN, TECHNICIAN, AUDITOR."
+      },
+      "put": {
+        "operationId": "asset_service_documents_update",
+        "tags": [
+          "documents"
+        ],
+        "summary": "Actualizar activos",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "parameters": [
+          {
+            "name": "assetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "docId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/asset_service_documents_UpdateDocumentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Document"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de asset-service. Roles autorizados: ADMIN."
+      },
+      "delete": {
+        "operationId": "asset_service_documents_deactivate",
+        "tags": [
+          "documents"
+        ],
+        "summary": "Dar de baja activos",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "parameters": [
+          {
+            "name": "assetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "docId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/asset_service_common_ReasonDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Operación completada; sin cuerpo de respuesta.",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de asset-service. Roles autorizados: ADMIN. Baja lógica; conserva historial y exige motivo."
+      }
+    },
+    "/v1/assets/{assetId}/documents/{docId}/content": {
+      "get": {
+        "operationId": "asset_service_documents_download",
+        "tags": [
+          "documents"
+        ],
+        "summary": "Descargar documento",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN",
+          "TECHNICIAN",
+          "AUDITOR"
+        ],
+        "parameters": [
+          {
+            "name": "assetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "docId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Contenido binario del documento.",
+            "headers": {
+              "Content-Disposition": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              },
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            },
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de asset-service. Roles autorizados: ADMIN, TECHNICIAN, AUDITOR."
+      }
+    },
+    "/health/live": {
+      "get": {
+        "operationId": "asset_service_health_live",
+        "tags": [
+          "health"
+        ],
+        "summary": "Consultar estado del servicio",
+        "security": [],
+        "x-roles": [],
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "const": "ok"
+                    },
+                    "service": {
+                      "type": "string",
+                      "const": "asset-service"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "service"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de asset-service."
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "operationId": "asset_service_health_ready",
+        "tags": [
+          "health"
+        ],
+        "summary": "Consultar estado del servicio",
+        "security": [],
+        "x-roles": [],
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "const": "ok"
+                    },
+                    "service": {
+                      "type": "string",
+                      "const": "asset-service"
+                    },
+                    "database": {
+                      "type": "string",
+                      "const": "up"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "service"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de asset-service."
+      }
+    },
+    "/internal/v1/assets/{id}": {
+      "get": {
+        "operationId": "asset_service_internal_asset",
+        "tags": [
+          "internal"
+        ],
+        "summary": "Consultar activos",
+        "security": [
+          {
+            "InternalKey": []
+          }
+        ],
+        "x-roles": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "assetCode": {
+                      "type": "string",
+                      "maxLength": 30
+                    },
+                    "name": {
+                      "type": "string",
+                      "maxLength": 120
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "OPERATIONAL",
+                        "UNDER_MAINTENANCE",
+                        "OUT_OF_SERVICE"
+                      ]
+                    },
+                    "isActive": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "assetCode",
+                    "name",
+                    "status",
+                    "isActive"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de asset-service."
+      }
+    },
+    "/v1/sites": {
+      "get": {
+        "operationId": "asset_service_sites_list",
+        "tags": [
+          "sites"
+        ],
+        "summary": "Consultar sitios",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN",
+          "TECHNICIAN",
+          "AUDITOR"
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "includeInactive",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/asset_service_sites"
+                      }
+                    },
+                    "total": {
+                      "type": "integer"
+                    },
+                    "limit": {
+                      "type": "integer"
+                    },
+                    "offset": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "total",
+                    "limit",
+                    "offset"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de asset-service. Roles autorizados: ADMIN, TECHNICIAN, AUDITOR."
+      },
+      "post": {
+        "operationId": "asset_service_sites_create",
+        "tags": [
+          "sites"
+        ],
+        "summary": "Registrar sitios",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/asset_service_sites_CreateSiteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/asset_service_sites"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de asset-service. Roles autorizados: ADMIN."
+      }
+    },
+    "/v1/sites/{id}": {
+      "get": {
+        "operationId": "asset_service_sites_get",
+        "tags": [
+          "sites"
+        ],
+        "summary": "Consultar sitios",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN",
+          "TECHNICIAN",
+          "AUDITOR"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteDetail"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de asset-service. Roles autorizados: ADMIN, TECHNICIAN, AUDITOR."
+      },
+      "put": {
+        "operationId": "asset_service_sites_update",
+        "tags": [
+          "sites"
+        ],
+        "summary": "Actualizar sitios",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/asset_service_sites_UpdateSiteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/asset_service_sites"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de asset-service. Roles autorizados: ADMIN."
+      },
+      "delete": {
+        "operationId": "asset_service_sites_deactivate",
+        "tags": [
+          "sites"
+        ],
+        "summary": "Dar de baja sitios",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/asset_service_common_ReasonDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Operación completada; sin cuerpo de respuesta.",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de asset-service. Roles autorizados: ADMIN. Baja lógica; conserva historial y exige motivo."
+      }
+    },
+    "/v1/sites/{id}/assets": {
+      "get": {
+        "operationId": "asset_service_sites_assetsOfSite",
+        "tags": [
+          "sites"
+        ],
+        "summary": "Consultar activos",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN",
+          "TECHNICIAN",
+          "AUDITOR"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SiteAsset"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de asset-service. Roles autorizados: ADMIN, TECHNICIAN, AUDITOR."
+      }
+    },
+    "/v1/assets/{id}/sites": {
+      "get": {
+        "operationId": "asset_service_sites_sitesOfAsset",
+        "tags": [
+          "sites"
+        ],
+        "summary": "Consultar activos",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN",
+          "TECHNICIAN",
+          "AUDITOR"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/asset_service_sites"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de asset-service. Roles autorizados: ADMIN, TECHNICIAN, AUDITOR."
+      },
+      "put": {
+        "operationId": "asset_service_sites_setSitesOfAsset",
+        "tags": [
+          "sites"
+        ],
+        "summary": "Actualizar activos",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/asset_service_sites_SetAssetSitesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/asset_service_sites"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de asset-service. Roles autorizados: ADMIN."
+      }
+    },
+    "/v1/spare-parts": {
+      "get": {
+        "operationId": "asset_service_spare_parts_list",
+        "tags": [
+          "spare-parts"
+        ],
+        "summary": "Consultar repuestos",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN",
+          "TECHNICIAN",
+          "AUDITOR"
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "includeInactive",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "belowMinimum",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/asset_service_spare_parts"
+                      }
+                    },
+                    "total": {
+                      "type": "integer"
+                    },
+                    "limit": {
+                      "type": "integer"
+                    },
+                    "offset": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "total",
+                    "limit",
+                    "offset"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de asset-service. Roles autorizados: ADMIN, TECHNICIAN, AUDITOR."
+      },
+      "post": {
+        "operationId": "asset_service_spare_parts_create",
+        "tags": [
+          "spare-parts"
+        ],
+        "summary": "Registrar repuestos",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/asset_service_spare_parts_CreateSparePartDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/asset_service_spare_parts"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de asset-service. Roles autorizados: ADMIN."
+      }
+    },
+    "/v1/spare-parts/{id}": {
+      "get": {
+        "operationId": "asset_service_spare_parts_get",
+        "tags": [
+          "spare-parts"
+        ],
+        "summary": "Consultar repuestos",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN",
+          "TECHNICIAN",
+          "AUDITOR"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/asset_service_spare_parts"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de asset-service. Roles autorizados: ADMIN, TECHNICIAN, AUDITOR."
+      },
+      "put": {
+        "operationId": "asset_service_spare_parts_update",
+        "tags": [
+          "spare-parts"
+        ],
+        "summary": "Actualizar repuestos",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/asset_service_spare_parts_UpdateSparePartDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Resultado de la operación.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/asset_service_spare_parts"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de asset-service. Roles autorizados: ADMIN."
+      },
+      "delete": {
+        "operationId": "asset_service_spare_parts_deactivate",
+        "tags": [
+          "spare-parts"
+        ],
+        "summary": "Dar de baja repuestos",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/asset_service_common_ReasonDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Operación completada; sin cuerpo de respuesta.",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          },
+          "default": {
+            "description": "Error de autenticación, autorización, validación, negocio, dependencia o servidor.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Identificador de correlación de la petición."
+              }
+            }
+          }
+        },
+        "description": "Operación de asset-service. Roles autorizados: ADMIN. Baja lógica; conserva historial y exige motivo."
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "asset_service_assets_CreateAssetDto": {
+        "type": "object",
+        "properties": {
+          "assetCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 30,
+            "pattern": "^[A-Z0-9][A-Z0-9-]*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "OPERATIONAL",
+              "UNDER_MAINTENANCE",
+              "OUT_OF_SERVICE"
+            ]
+          }
+        },
+        "required": [
+          "assetCode",
+          "name",
+          "model"
+        ]
+      },
+      "asset_service_assets_UpdateAssetDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "OPERATIONAL",
+              "UNDER_MAINTENANCE",
+              "OUT_OF_SERVICE"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "name",
+          "model",
+          "status",
+          "version"
+        ]
+      },
+      "asset_service_assets_DeactivateAssetDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "asset_service_assets_ListAssetsQuery": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "includeInactive": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "OPERATIONAL",
+              "UNDER_MAINTENANCE",
+              "OUT_OF_SERVICE"
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          }
+        }
+      },
+      "asset_service_audit_AuditQuery": {
+        "type": "object",
+        "properties": {
+          "entity": {
+            "type": "string",
+            "enum": [
+              "ASSET",
+              "SITE",
+              "SPARE_PART",
+              "DOCUMENT",
+              "ASSET_SITES"
+            ]
+          },
+          "entityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          }
+        }
+      },
+      "asset_service_common_ListQuery": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "includeInactive": {
+            "type": "boolean"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          }
+        }
+      },
+      "asset_service_common_ReasonDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "asset_service_documents_UploadDocumentDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150
+          }
+        },
+        "required": [
+          "title"
+        ]
+      },
+      "asset_service_documents_UpdateDocumentDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "title",
+          "version"
+        ]
+      },
+      "asset_service_sites_CreateSiteDto": {
+        "type": "object",
+        "properties": {
+          "siteCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 30,
+            "pattern": "^[A-Z0-9][A-Z0-9-]*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "address": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "siteCode",
+          "name"
+        ]
+      },
+      "asset_service_sites_UpdateSiteDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "address": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "name",
+          "version"
+        ]
+      },
+      "asset_service_sites_SetAssetSitesDto": {
+        "type": "object",
+        "properties": {
+          "siteIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 50
+          }
+        },
+        "required": [
+          "siteIds"
+        ]
+      },
+      "asset_service_spare_parts_CreateSparePartDto": {
+        "type": "object",
+        "properties": {
+          "partCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 30,
+            "pattern": "^[A-Z0-9][A-Z0-9-]*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          },
+          "stock": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "minStock": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          }
+        },
+        "required": [
+          "partCode",
+          "name",
+          "stock",
+          "minStock"
+        ]
+      },
+      "asset_service_spare_parts_UpdateSparePartDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          },
+          "stock": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "minStock": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "name",
+          "unit",
+          "stock",
+          "minStock",
+          "version"
+        ]
+      },
+      "asset_service_spare_parts_ListSparePartsQuery": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "includeInactive": {
+            "type": "boolean"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          },
+          "belowMinimum": {
+            "type": "boolean"
+          }
+        }
+      },
+      "asset_service_asset_documents": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "assetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "fileName": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "contentType": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "sizeBytes": {
+            "type": "integer"
+          },
+          "storageKey": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "deactivationReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "version": {
+            "type": "integer"
+          },
+          "uploadedBy": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "assetId",
+          "title",
+          "fileName",
+          "contentType",
+          "sizeBytes",
+          "storageKey",
+          "isActive",
+          "deactivationReason",
+          "version",
+          "uploadedBy",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "asset_service_asset_history": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "assetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "operation": {
+            "type": "string",
+            "enum": [
+              "CREATE",
+              "UPDATE",
+              "DEACTIVATE"
+            ]
+          },
+          "changeData": {},
+          "actorId": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "requestId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 100
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "assetId",
+          "operation",
+          "changeData",
+          "actorId",
+          "requestId",
+          "occurredAt"
+        ]
+      },
+      "asset_service_asset_sites": {
+        "type": "object",
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "siteId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "linkedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "assetId",
+          "siteId",
+          "linkedAt"
+        ]
+      },
+      "asset_service_assets": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "assetCode": {
+            "type": "string",
+            "maxLength": 30
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "OPERATIONAL",
+              "UNDER_MAINTENANCE",
+              "OUT_OF_SERVICE"
+            ]
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "deactivationReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "version": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "assetCode",
+          "name",
+          "model",
+          "status",
+          "isActive",
+          "deactivationReason",
+          "version",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "asset_service_catalog_history": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "entity": {
+            "type": "string",
+            "enum": [
+              "SITE",
+              "ASSET_SITES",
+              "SPARE_PART",
+              "DOCUMENT"
+            ]
+          },
+          "entityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "operation": {
+            "type": "string",
+            "enum": [
+              "CREATE",
+              "UPDATE",
+              "DEACTIVATE"
+            ]
+          },
+          "changeData": {},
+          "actorId": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "requestId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 100
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "entity",
+          "entityId",
+          "operation",
+          "changeData",
+          "actorId",
+          "requestId",
+          "occurredAt"
+        ]
+      },
+      "asset_service_sites": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "siteCode": {
+            "type": "string",
+            "maxLength": 30
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "deactivationReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "version": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "siteCode",
+          "name",
+          "address",
+          "isActive",
+          "deactivationReason",
+          "version",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "asset_service_spare_parts": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "partCode": {
+            "type": "string",
+            "maxLength": 30
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "unit": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "stock": {
+            "type": "integer"
+          },
+          "minStock": {
+            "type": "integer"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "deactivationReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "version": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "partCode",
+          "name",
+          "unit",
+          "stock",
+          "minStock",
+          "isActive",
+          "deactivationReason",
+          "version",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "Problem": {
+        "type": "object",
+        "required": [
+          "type",
+          "title",
+          "status",
+          "instance",
+          "requestId"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "instance": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "Document": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "assetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "fileName": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "contentType": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "sizeBytes": {
+            "type": "integer"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "deactivationReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "version": {
+            "type": "integer"
+          },
+          "uploadedBy": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "assetId",
+          "title",
+          "fileName",
+          "contentType",
+          "sizeBytes",
+          "isActive",
+          "deactivationReason",
+          "version",
+          "uploadedBy",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "SiteDetail": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/asset_service_sites"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "assetCount": {
+                "type": "integer"
+              }
+            }
+          }
+        ]
+      },
+      "SiteAsset": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "assetCode": {
+            "type": "string",
+            "maxLength": 30
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "OPERATIONAL",
+              "UNDER_MAINTENANCE",
+              "OUT_OF_SERVICE"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "assetCode",
+          "name",
+          "status"
+        ]
+      },
+      "AssetAuditEntry": {
+        "oneOf": [
+          {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/asset_service_asset_history"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "entity": {
+                    "type": "string",
+                    "const": "ASSET"
+                  },
+                  "entityId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "$ref": "#/components/schemas/asset_service_catalog_history"
+          }
+        ]
+      }
+    },
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      },
+      "InternalKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Internal-Key"
+      }
+    }
+  }
+}
